@@ -1,0 +1,5 @@
+# Supaya gradlew tetap bisa dijalankan di Mac/Linux walau di-commit dari Windows
+gradlew   text eol=lf
+*.sh      text eol=lf
+*.bat     text eol=crlf
+*.jar     binary

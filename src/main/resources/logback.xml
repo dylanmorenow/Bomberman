@@ -1,0 +1,15 @@
+<configuration>
+    <!-- Log ditulis ke file, bukan ke console, karena layar terminal dipakai untuk menggambar game -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>logs/game.log</file>
+        <append>false</append>
+        <encoder>
+            <!-- [nama-thread] memudahkan debug concurrency -->
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{20} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="DEBUG">
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>
