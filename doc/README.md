@@ -10,3 +10,6 @@ Dokumen kerja untuk review sebelum implementasi:
 - [Usulan kontrak integrasi Dylan](kontrak-integrasi-dylan.md): kebutuhan API,
   batas tanggung jawab, alur data, dan checklist persetujuan kelompok.
   Statusnya masih usulan; belum mengubah kontrak pada kode Java.
+
+- [Progres implementasi Dylan](progres-dylan.md): perilaku yang sudah diuji,
+  cara integrasi modul, dan batas implementasi pada PR bertingkat.
