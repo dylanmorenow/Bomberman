@@ -42,3 +42,32 @@ PR ini menyediakan lifecycle F00; belum memasang factory produksi pada `Main`.
 Validasi ukuran/jalur map, reset atribut player, dan reset score masih harus
 dipenuhi factory anggota terkait. Tes membuktikan pergantian world, penanganan
 kegagalan/retry, timer pecahan detik, dan lifecycle menu/close.
+
+## Simulasi dan state permainan (F09)
+
+Setelah `start`, panggil `startLoop` untuk menjalankan worker `game-simulation`.
+Satu siklus mengonsumsi command, memperbarui player/enemy/bomb/explosion yang
+mengimplementasikan `Updatable`, membersihkan entitas nonaktif, mengurangi timer,
+lalu memeriksa game over. Satu worker simulasi dipilih agar game over tidak
+diperiksa di tengah siklus; worker input dapat berjalan bersamaan lewat queue.
+Tidak ada update kosong yang ditambahkan ke kerangka kelas anggota lain.
+
+Semua transisi memakai monitor engine, lalu lock world jika diperlukan. Modul
+gameplay tidak boleh memanggil engine dari thread lain sambil memegang lock world
+karena urutan lock akan terbalik. Renderer nantinya harus menggunakan snapshot
+setelah lock dilepas. Queue dibatasi 256 command dan konsumsi 64 command per tick
+agar spam input tidak menunda simulasi.
+
+Pause membuang command tertunda dan membekukan semua update. Resume mengatur
+ulang jam monotonic agar waktu pause tidak dihitung. Restart membuang queue dan
+mereset acuan waktu. Menu/close/game over menghentikan worker; callback worker
+lama dibedakan dengan nomor generasi sehingga tidak memperbarui sesi berikutnya.
+
+LOSE berlaku saat nyawa habis atau waktu nol. WIN single-player memerlukan semua
+enemy termasuk boss sudah dibersihkan dan pemain hidup pada exit. LOSE didahulukan
+jika kedua kondisi bersamaan. Bonus dipanggil sekali melalui callback sesi.
+Kegagalan update dicatat di log, menghentikan sesi ke menu, dan tersedia melalui
+`getFailureMessage` untuk tampilan pesan. Menu CLI dan bonus co-op belum dipasang.
+
+Tes F09 mencakup urutan update/ledakan baru, pause/resume, queue penuh, restart,
+syarat WIN/LOSE, bonus sekali, worker terjadwal, dan pemulihan kegagalan worker.
