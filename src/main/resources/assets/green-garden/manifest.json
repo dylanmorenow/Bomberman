@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "alphaBoundsThreshold": 8,
+  "provider": "Built-in ImageGen",
+  "projection": "orthographic-style 2.5D; no horizontal yaw",
+  "light": "upper-left",
+  "floorPreviewRatio": 0.5625,
+  "assets": {
+    "exit-arch": {
+      "file": "exit-arch.png",
+      "label": "Pintu keluar",
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        248,
+        226,
+        1003,
+        949
+      ],
+      "displayWidthTiles": 0.95,
+      "anchor": "bottom-center",
+      "transparent": true
+    },
+    "floor": {
+      "file": "floor.png",
+      "label": "Lantai",
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "displayWidthTiles": 1,
+      "anchor": "bottom-center",
+      "transparent": false
+    },
+    "normal-bomb": {
+      "file": "normal-bomb.png",
+      "label": "Normal bomb",
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        350,
+        274,
+        904,
+        979
+      ],
+      "displayWidthTiles": 0.58,
+      "anchor": "bottom-center",
+      "transparent": true
+    },
+    "player-idle": {
+      "file": "player-idle.png",
+      "label": "Deeper - idle",
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        291,
+        105,
+        963,
+        1167
+      ],
+      "displayWidthTiles": 0.64,
+      "anchor": "bottom-center",
+      "transparent": true
+    },
+    "reinforced-block": {
+      "file": "reinforced-block.png",
+      "label": "Batu reinforced",
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        233,
+        341,
+        1021,
+        913
+      ],
+      "displayWidthTiles": 1,
+      "anchor": "bottom-center",
+      "transparent": true
+    },
+    "stone-block": {
+      "file": "stone-block.png",
+      "label": "Batu permanen",
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        243,
+        349,
+        1011,
+        901
+      ],
+      "displayWidthTiles": 1,
+      "anchor": "bottom-center",
+      "transparent": true
+    },
+    "wood-crate": {
+      "file": "wood-crate.png",
+      "label": "Peti kayu",
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        244,
+        352,
+        1006,
+        880
+      ],
+      "displayWidthTiles": 1,
+      "anchor": "bottom-center",
+      "transparent": true
+    }
+  }
+}

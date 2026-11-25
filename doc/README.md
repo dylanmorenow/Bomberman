@@ -10,3 +10,6 @@ Dokumen kerja untuk review sebelum implementasi:
 - [Usulan kontrak integrasi Dylan](kontrak-integrasi-dylan.md): kebutuhan API,
   batas tanggung jawab, alur data, dan checklist persetujuan kelompok.
   Statusnya masih usulan; belum mengubah kontrak pada kode Java.
+
+- [Paket aset Green Garden](../art/green-garden/README.md): tujuh aset awal,
+  preview arena, metadata untuk renderer, dan batas integrasi GUI.
