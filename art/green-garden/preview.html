@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green Garden — Pratinjau aset</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", sans-serif; color: #243f34; background: #f4f1e8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1280px; margin: auto; padding: 44px 40px; }
+    .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #657561; }
+    h1 { font: 500 52px/1.1 Georgia, serif; margin: 12px 0; }
+    .intro { max-width: 760px; line-height: 1.6; color: #586559; }
+    .badge { display: inline-block; padding: 7px 12px; border: 1px solid #c9d1bf; border-radius: 100px; font-size: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin: 26px 0 16px; font-size: 14px; }
+    label { display: flex; gap: 8px; align-items: center; }
+    input { accent-color: #44664a; }
+    .scene { border: 1px solid #c5cfba; border-radius: 20px; background: #b8c3a5; overflow: hidden; }
+    #arena { display: block; width: 100%; height: auto; }
+    .note { font-size: 13px; line-height: 1.6; color: #63705d; margin: 12px 0 30px; }
+    h2 { font: 500 28px Georgia, serif; margin-bottom: 10px; }
+    .gallery { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+    .asset { overflow: hidden; border: 1px solid #d7dbcf; border-radius: 12px; background: #faf8f1; }
+    .asset canvas { width: 100%; height: auto; display: block; background: #e7e8dc; }
+    .asset p { margin: 12px; font-size: 12px; font-weight: 600; }
+    .asset small { display: block; margin-top: 5px; color: #75816e; font-weight: 400; }
+    #status { font-size: 13px; margin: 20px 0 0; color: #61715b; }
+    #status.error { color: #a13d32; }
+    @media (max-width: 760px) { main { padding: 24px 16px; } h1 { font-size: 38px; } .gallery { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Nangor Blast / Art pack 01</div>
+  <h1>Green Garden</h1>
+  <p class="intro">Reruntuhan batu hangat, peti kayu jade, dan detail kuningan. Tujuh aset pertama disusun pada layout map untuk melihat skala dan keterbacaannya bersama.</p>
+  <span class="badge">2.5D · PNG transparan · versi awal</span>
+  <div class="toolbar">
+    <label><input id="grid" type="checkbox"> Garis tile</label>
+    <label><input id="danger" type="checkbox"> Uji area bahaya</label>
+    <label><input id="markers" type="checkbox" checked> Penanda enemy</label>
+    <label>Ukuran tile <input id="scale" type="range" min="48" max="84" value="64" aria-label="Ukuran tile"></label>
+  </div>
+  <div class="scene"><canvas id="arena" width="1024" height="570" aria-label="Pratinjau visual layout Green Garden 14 kali 10"></canvas></div>
+  <p class="note">Layout mengikuti file map proyek. Lingkaran E/B menandai aset musuh yang belum dibuat. Bomb ditambahkan sebagai sampel visual; ini bukan simulasi gameplay.</p>
+  <h2>Isi paket</h2>
+  <p class="note">Latar abu kehijauan di bawah membantu memeriksa siluet dan transparansi.</p>
+  <section class="gallery" id="gallery" aria-label="Galeri aset"></section>
+  <p id="status" role="status">Memuat aset…</p>
+</main>
+<script>
+  const assetRoot = new URL('../../src/main/resources/assets/green-garden/', location.href);
+  const arena = document.querySelector('#arena');
+  const status = document.querySelector('#status');
+  const controls = ['grid', 'danger', 'markers', 'scale'].map(id => document.getElementById(id));
+  const images = {};
+  let manifest;
+  let map;
+
+  async function loadImage(file) {
+    const image = new Image();
+    image.src = new URL(file, assetRoot).href;
+    await image.decode();
+    return image;
+  }
+
+  // Bounds hanya dipakai saat menggambar; PNG asli tidak dipotong atau diubah.
+  function drawAsset(ctx, id, centerX, bottomY, width) {
+    const [left, top, right, bottom] = manifest.assets[id].bounds;
+    const height = width * (bottom - top) / (right - left);
+    ctx.drawImage(images[id], left, top, right - left, bottom - top,
+      centerX - width / 2, bottomY - height, width, height);
+  }
+
+  function drawArena() {
+    const tile = Number(document.querySelector('#scale').value);
+    const row = tile * manifest.floorPreviewRatio;
+    const marginX = tile;
+    const marginY = tile * 1.45;
+    arena.width = Math.ceil(tile * 16);
+    arena.height = Math.ceil(row * 10 + marginY * 2);
+    const ctx = arena.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#b8c3a5';
+    ctx.fillRect(0, 0, arena.width, arena.height);
+    ctx.save();
+    ctx.translate(marginX, marginY);
+    ctx.shadowColor = '#314b3950';
+    ctx.shadowBlur = tile * .45;
+    ctx.shadowOffsetY = tile * .18;
+    ctx.fillStyle = '#738667';
+    ctx.fillRect(0, 0, tile * 14, row * 10 + 10);
+    ctx.shadowColor = 'transparent';
+    for (let y = 0; y < 10; y++) {
+      for (let x = 0; x < 14; x++) {
+        ctx.drawImage(images.floor, x * tile, y * row, tile, row);
+        if (document.querySelector('#grid').checked) {
+          ctx.strokeStyle = '#48644950';
+          ctx.strokeRect(x * tile, y * row, tile, row);
+        }
+        if (document.querySelector('#danger').checked &&
+            (y === 1 || x === 2) && Math.abs(x - 2) + Math.abs(y - 1) <= 2 && map[y][x] !== '#') {
+          ctx.fillStyle = '#e9854270';
+          ctx.fillRect(x * tile + 2, y * row + 2, tile - 4, row - 4);
+        }
+      }
+    }
+    const symbols = {'#': 'stone-block', 'D': 'wood-crate', 'R': 'reinforced-block', 'X': 'exit-arch', 'P': 'player-idle'};
+    for (let y = 0; y < 10; y++) {
+      for (let x = 0; x < 14; x++) {
+        let id = symbols[map[y][x]];
+        if (x === 2 && y === 1) id = 'normal-bomb';
+        const cx = (x + .5) * tile;
+        const by = (y + 1) * row;
+        if (id) {
+          drawAsset(ctx, id, cx, by, tile * manifest.assets[id].displayWidthTiles);
+        } else if ('EB'.includes(map[y][x]) && document.querySelector('#markers').checked) {
+          ctx.fillStyle = map[y][x] === 'B' ? '#8d5947' : '#62735a';
+          ctx.beginPath();
+          ctx.ellipse(cx, by - row / 2, tile * .2, row * .3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff9e9';
+          ctx.font = `600 ${Math.round(tile * .22)}px Segoe UI`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(map[y][x], cx, by - row / 2);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGallery() {
+    for (const [id, asset] of Object.entries(manifest.assets)) {
+      const card = document.createElement('article');
+      card.className = 'asset';
+      const canvas = document.createElement('canvas');
+      canvas.width = 240;
+      canvas.height = 200;
+      canvas.setAttribute('aria-label', asset.label);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      const [left, top, right, bottom] = asset.bounds;
+      const width = Math.min(180, 160 * (right - left) / (bottom - top));
+      if (id === 'floor') ctx.drawImage(images[id], 40, 20, 160, 160);
+      else drawAsset(ctx, id, 120, 180, width);
+      const label = document.createElement('p');
+      label.textContent = asset.label;
+      const detail = document.createElement('small');
+      detail.textContent = asset.transparent ? 'PNG / alpha' : 'Tekstur lantai';
+      label.append(detail);
+      card.append(canvas, label);
+      document.querySelector('#gallery').append(card);
+    }
+  }
+
+  async function initialize() {
+    const response = await fetch(new URL('manifest.json', assetRoot));
+    if (!response.ok) throw new Error('Manifest aset tidak ditemukan');
+    manifest = await response.json();
+    const mapResponse = await fetch(new URL('../../config/green_garden.txt', location.href));
+    if (!mapResponse.ok) throw new Error('Map tidak ditemukan');
+    map = (await mapResponse.text()).trim().split(/\r?\n/);
+    if (map.length !== 10 || map.some(row => row.length !== 14)) throw new Error('Ukuran map harus 14 × 10');
+    await Promise.all(Object.entries(manifest.assets).map(async ([id, asset]) => {
+      images[id] = await loadImage(asset.file);
+      if (images[id].naturalWidth !== asset.size[0] || images[id].naturalHeight !== asset.size[1]) {
+        throw new Error(`Ukuran ${id} tidak cocok dengan manifest`);
+      }
+    }));
+    drawArena();
+    drawGallery();
+    controls.forEach(control => control.addEventListener('input', drawArena));
+    status.textContent = '7 aset termuat · layout 14 × 10 · preview visual, tanpa logika gameplay';
+    document.documentElement.dataset.ready = 'true';
+  }
+  initialize().catch(error => {
+    status.className = 'error';
+    status.textContent = 'Preview gagal dimuat. Buka melalui server lokal sesuai README. ' + error.message;
+    document.documentElement.dataset.ready = 'error';
+  });
+</script>
+</body>
+</html>

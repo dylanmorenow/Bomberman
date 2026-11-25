@@ -21,3 +21,6 @@ logs/
 *.log
 .DS_Store
 Thumbs.db
+
+# Ekspor dan eksperimen visual lokal; sumber aset ada di src/main/resources
+output/art/
