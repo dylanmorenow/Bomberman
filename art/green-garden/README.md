@@ -1,5 +1,7 @@
 # Green Garden — paket aset 2.5D awal
 
+Lihat [paket model 3D Green Garden](3d/README.md) untuk aset GUI 3D.
+
 Tujuh PNG untuk menguji arah visual GUI Nangor Blast. Aset dibuat menggunakan
 ImageGen bawaan, berdasarkan konsep arena pada `reference/arena-concept.png`.
 Ini adalah gambar raster bergaya 3D, bukan model `.blend`/`.glb` atau animasi.
