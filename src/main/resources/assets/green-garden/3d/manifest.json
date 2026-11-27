@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "units": "one unit per tile",
+  "axis": "Y up; front +Z",
+  "pivot": "ground level",
+  "groups": {
+    "arena": [
+      "floor-tile",
+      "stone-block",
+      "wood-crate",
+      "reinforced-block",
+      "exit-arch",
+      "exit-lock"
+    ],
+    "actors": [
+      "deeper",
+      "enemy-patrol",
+      "enemy-chase",
+      "draco"
+    ],
+    "bombs": [
+      "normal-bomb",
+      "pumped-bomb",
+      "remote-bomb"
+    ],
+    "powerUps": [
+      "powerup-bomb",
+      "powerup-fire",
+      "powerup-speed",
+      "powerup-remote",
+      "powerup-heart"
+    ],
+    "effects": [
+      "warning-tile",
+      "explosion-tile",
+      "gust-tile"
+    ]
+  },
+  "assets": {
+    "floor-tile": {
+      "file": "floor-tile.glb",
+      "triangles": 2,
+      "embeddedImages": 1,
+      "width": 1.0,
+      "depth": 1.0,
+      "height": 0.0,
+      "source": "Blender"
+    },
+    "stone-block": {
+      "file": "stone-block.glb",
+      "triangles": 8499,
+      "embeddedImages": 3,
+      "width": 0.98,
+      "depth": 0.9743,
+      "height": 0.4321,
+      "source": "Tripo H2.5 + Blender"
+    },
+    "wood-crate": {
+      "file": "wood-crate.glb",
+      "triangles": 8498,
+      "embeddedImages": 3,
+      "width": 0.94,
+      "depth": 0.7228,
+      "height": 0.4215,
+      "source": "Tripo H2.5 + Blender"
+    },
+    "reinforced-block": {
+      "file": "reinforced-block.glb",
+      "triangles": 9499,
+      "embeddedImages": 3,
+      "width": 0.96,
+      "depth": 0.8476,
+      "height": 0.4477,
+      "source": "Tripo H2.5 + Blender"
+    },
+    "exit-arch": {
+      "file": "exit-arch.glb",
+      "triangles": 12499,
+      "embeddedImages": 3,
+      "width": 0.94,
+      "depth": 0.3572,
+      "height": 0.8503,
+      "source": "Tripo H2.5 + Blender"
+    },
+    "exit-lock": {
+      "file": "exit-lock.glb",
+      "triangles": 2568,
+      "embeddedImages": 0,
+      "width": 0.54,
+      "depth": 0.54,
+      "height": 0.1481,
+      "source": "Blender"
+    },
+    "deeper": {
+      "file": "deeper.glb",
+      "triangles": 15497,
+      "embeddedImages": 3,
+      "width": 0.63,
+      "depth": 0.5922,
+      "height": 1.0854,
+      "source": "Tripo H2.5 + Blender"
+    },
+    "enemy-patrol": {
+      "file": "enemy-patrol.glb",
+      "triangles": 12112,
+      "embeddedImages": 0,
+      "width": 0.64,
+      "depth": 0.647,
+      "height": 0.5809,
+      "source": "Blender"
+    },
+    "enemy-chase": {
+      "file": "enemy-chase.glb",
+      "triangles": 11160,
+      "embeddedImages": 0,
+      "width": 0.64,
+      "depth": 0.647,
+      "height": 0.5433,
+      "source": "Blender"
+    },
+    "draco": {
+      "file": "draco.glb",
+      "triangles": 12740,
+      "embeddedImages": 0,
+      "width": 1.2084,
+      "depth": 1.266,
+      "height": 1.11,
+      "source": "Blender"
+    },
+    "normal-bomb": {
+      "file": "normal-bomb.glb",
+      "triangles": 7628,
+      "embeddedImages": 0,
+      "width": 0.55,
+      "depth": 0.55,
+      "height": 0.7612,
+      "source": "Blender"
+    },
+    "pumped-bomb": {
+      "file": "pumped-bomb.glb",
+      "triangles": 7660,
+      "embeddedImages": 0,
+      "width": 0.66,
+      "depth": 0.66,
+      "height": 0.7215,
+      "source": "Blender"
+    },
+    "remote-bomb": {
+      "file": "remote-bomb.glb",
+      "triangles": 3632,
+      "embeddedImages": 0,
+      "width": 0.563,
+      "depth": 0.54,
+      "height": 0.55,
+      "source": "Blender"
+    },
+    "powerup-bomb": {
+      "file": "powerup-bomb.glb",
+      "triangles": 3440,
+      "embeddedImages": 0,
+      "width": 0.526,
+      "depth": 0.526,
+      "height": 0.249,
+      "source": "Blender"
+    },
+    "powerup-fire": {
+      "file": "powerup-fire.glb",
+      "triangles": 2420,
+      "embeddedImages": 0,
+      "width": 0.526,
+      "depth": 0.526,
+      "height": 0.157,
+      "source": "Blender"
+    },
+    "powerup-speed": {
+      "file": "powerup-speed.glb",
+      "triangles": 2372,
+      "embeddedImages": 0,
+      "width": 0.526,
+      "depth": 0.526,
+      "height": 0.157,
+      "source": "Blender"
+    },
+    "powerup-remote": {
+      "file": "powerup-remote.glb",
+      "triangles": 4520,
+      "embeddedImages": 0,
+      "width": 0.526,
+      "depth": 0.526,
+      "height": 0.217,
+      "source": "Blender"
+    },
+    "powerup-heart": {
+      "file": "powerup-heart.glb",
+      "triangles": 2740,
+      "embeddedImages": 0,
+      "width": 0.526,
+      "depth": 0.526,
+      "height": 0.157,
+      "source": "Blender"
+    },
+    "warning-tile": {
+      "file": "warning-tile.glb",
+      "triangles": 2328,
+      "embeddedImages": 0,
+      "width": 0.882,
+      "depth": 0.882,
+      "height": 0.035,
+      "source": "Blender"
+    },
+    "explosion-tile": {
+      "file": "explosion-tile.glb",
+      "triangles": 5512,
+      "embeddedImages": 0,
+      "width": 0.722,
+      "depth": 0.722,
+      "height": 0.7739,
+      "source": "Blender"
+    },
+    "gust-tile": {
+      "file": "gust-tile.glb",
+      "triangles": 6320,
+      "embeddedImages": 0,
+      "width": 0.7134,
+      "depth": 0.6436,
+      "height": 0.2271,
+      "source": "Blender"
+    }
+  }
+}
