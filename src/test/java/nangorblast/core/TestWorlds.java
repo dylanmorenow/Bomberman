@@ -11,10 +11,10 @@ import nangorblast.model.Position;
 import nangorblast.player.Player;
 
 /** Fixture sederhana; bukan loader atau map produksi. */
-final class TestWorlds {
+public final class TestWorlds {
     private TestWorlds() {}
 
-    static GameWorldImplementation create() {
+    public static GameWorldImplementation create() {
         return create(List.of(), points -> {});
     }
 
