@@ -71,3 +71,44 @@ Kegagalan update dicatat di log, menghentikan sesi ke menu, dan tersedia melalui
 
 Tes F09 mencakup urutan update/ledakan baru, pause/resume, queue penuh, restart,
 syarat WIN/LOSE, bonus sekali, worker terjadwal, dan pemulihan kegagalan worker.
+
+## Input keyboard
+
+`LanternaKeySource` membaca tombol nonblocking dari `Screen` yang sudah dibuka UI.
+Huruf besar/kecil diperlakukan sama; tombol asing serta kombinasi Ctrl/Alt
+diabaikan. Screen dipinjam, bukan dimiliki adapter: penutupan adapter tidak
+menutup layar yang masih dipakai renderer.
+
+`InputHandler` menerima sumber tombol, engine, dan `Map<InputKey, Command>`.
+Binding aksi player disediakan saat API produksi Dhean tersedia: WASD untuk
+gerak, Space untuk bomb, 1/2/3 untuk jenis bomb, dan Q untuk detonasi. Handler
+tidak mengubah player langsung dan tidak menyediakan implementasi aksi pengganti.
+Tombol sistem tidak dapat ditimpa binding gameplay:
+
+| Tombol | Perilaku |
+| --- | --- |
+| Esc | Pause ketika PLAYING, resume ketika PAUSED; di state lain diabaikan |
+| R | Restart sesi aktif/berakhir dan jalankan loop; ketika MENU diabaikan |
+| M | Kembali ke menu dan hentikan simulasi |
+| EOF | Tutup engine, worker input, dan sumber tombol |
+
+Panggil `start` pada handler untuk menjalankan worker `game-input` yang terpisah
+dari simulasi. Scheduler tetap berada dalam handler agar tidak memerlukan kelas
+loop pembungkus. Gameplay selama pause/menu/WIN/LOSE ditolak oleh engine, sementara
+input sistem tetap diproses. Kegagalan restart kembali ke menu; queue penuh dan
+kegagalan input tersedia melalui `getFailureMessage`. Kegagalan pembacaan input
+menjeda engine sebelum worker dihentikan, sehingga pemain tidak kehilangan
+kontrol saat game terus berjalan.
+
+`close` handler menghentikan worker dan menutup sumber tombol tepat sekali,
+tetapi tidak mengambil alih engine. Pemilik UI menutup handler, engine, lalu
+screen ketika keluar. Renderer Lanterna nantinya harus menggunakan
+`synchronized(screen)` saat mengakses layar yang sama. Tidak boleh menunggu
+penutupan handler sambil memegang monitor engine atau lock world.
+
+Sudah diuji lewat terminal virtual Lanterna dan worker nyata: mapping, input
+tanpa Enter, command yang hanya dieksekusi simulasi, kontrol saat pause,
+restart gagal, EOF, queue penuh, serta penutupan ketika sumber input gagal.
+Belum diuji pada terminal fisik dan belum dipasang pada `Main`, karena menu,
+renderer, serta binding aksi player produksi belum tersedia. GUI/co-op menunggu
+integrasi berikutnya; PR input ini tidak mengklaim keduanya selesai.
