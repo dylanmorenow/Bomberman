@@ -14,7 +14,6 @@ public abstract class Bomb extends Entity {
     }
 
     public Player getOwner() { return owner; }
-    public void stefan() {}
 
     public abstract BombType type();
 }
