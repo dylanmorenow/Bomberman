@@ -131,3 +131,8 @@ Package di `src/main/java/nangorblast`:
 Simulasi berjalan pada satu worker. Input keyboard mengantre Command dan renderer
 membaca snapshot yang diambil setelah simulasi melepas lock dunia. Dokumentasi
 perencanaan dan aset ada di [folder doc](doc/README.md).
+
+## Dokumen Milestone 2
+
+- [Buklet Nangor Blast](doc/Buklet-Nangor-Blast.pdf) memuat panduan main, struktur kelas, pola desain, dan riwayat pengembangan.
+- [Log aktivitas Kelompok M](doc/Log-Activity-Kelompok-M.pdf) merangkum progres anggota berdasarkan commit yang bisa ditelusuri.
