@@ -6,13 +6,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 
 import nangorblast.block.Block;
+import nangorblast.block.IndestructibleBlock;
 import nangorblast.bomb.Bomb;
 import nangorblast.bomb.BombType;
 import nangorblast.enemy.Enemy;
 import nangorblast.explosion.Explosion;
 import nangorblast.map.MapGrid;
+import nangorblast.map.Tile;
+import nangorblast.map.TileType;
 import nangorblast.model.DamageSource;
 import nangorblast.model.Damageable;
 import nangorblast.model.Entity;
@@ -30,18 +34,6 @@ final class BossTestFixtures {
         return new StubMapGrid(width, height);
     }
 
-    static final class StubBlock implements Block {
-        private final Position pos;
-
-        StubBlock(Position pos) {
-            this.pos = pos;
-        }
-
-        @Override public Position position() { return pos; }
-        @Override public boolean blocksExplosion() { return true; }
-        @Override public boolean hitBy(BombType type) { return false; }
-    }
-
     static final class StubMapGrid implements MapGrid {
         private final int width;
         private final int height;
@@ -54,7 +46,7 @@ final class BossTestFixtures {
 
         StubMapGrid addBlock(int x, int y) {
             Position p = new Position(x, y);
-            blocks.put(p, new StubBlock(p));
+            blocks.put(p, new IndestructibleBlock(p));
             return this;
         }
 
@@ -67,6 +59,9 @@ final class BossTestFixtures {
         }
 
         @Override public Optional<Block> blockAt(Position p) { return Optional.ofNullable(blocks.get(p)); }
+        @Override public Tile cellAt(Position p) { return new Tile(TileType.FLOOR, blocks.get(p)); }
+        @Override public void removeBlock(Position p) { blocks.remove(p); }
+        @Override public Set<Position> bossArea() { return Set.of(); }
         @Override public Position playerSpawn() { return new Position(1, 1); }
         @Override public List<Position> enemySpawns() { return List.of(); }
         @Override public Position bossSpawn() { return new Position(5, 5); }
@@ -78,7 +73,7 @@ final class BossTestFixtures {
         private int totalDamage;
 
         DamageablePlayer(Position spawn) {
-            super(spawn);
+            super(1, spawn);
         }
 
         int getTotalDamage() { return totalDamage; }
@@ -96,8 +91,10 @@ final class BossTestFixtures {
     }
 
     static final class StubBomb extends Bomb {
-        StubBomb(Position position) { super(position, null); }
+        StubBomb(Position position) { super(position, null, 1); }
         @Override public BombType type() { return BombType.NORMAL; }
+        @Override public int bossDamage() { return 1; }
+        @Override public boolean canDestroyReinforced() { return false; }
         @Override public char symbol() { return 'o'; }
     }
 
@@ -134,6 +131,7 @@ final class BossTestFixtures {
         @Override public List<PowerUp> powerUps() { return List.copyOf(powerUps); }
         @Override public void addBomb(Bomb bomb) { bombs.add(bomb); }
         @Override public void addExplosion(Explosion explosion) { explosions.add(explosion); }
+        @Override public void addPowerUp(PowerUp powerUp) { powerUps.add(powerUp); }
         @Override public void addScore(int points) { score += points; }
 
         @Override

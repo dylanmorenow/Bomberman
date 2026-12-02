@@ -201,7 +201,7 @@ class GameLoopTest {
     void eachCycleUpdatesActorsInOrderIncludingANewExplosion() throws Exception {
         var events = new java.util.ArrayList<String>();
         class TestPlayer extends nangorblast.player.Player implements Updatable {
-            TestPlayer() { super(new Position(1, 1)); }
+            TestPlayer() { super(1, new Position(1, 1)); }
             public void update(double dt, GameWorld world) { events.add("player"); }
         }
         class TestEnemy extends Enemy implements Updatable {
@@ -209,18 +209,16 @@ class GameLoopTest {
             public char symbol() { return 'E'; }
             public void update(double dt, GameWorld world) { events.add("enemy"); }
         }
-        class TestExplosion extends nangorblast.explosion.Explosion implements Updatable {
-            TestExplosion() { super(new Position(2, 2)); }
+        class TestExplosion extends nangorblast.explosion.Explosion {
+            TestExplosion(nangorblast.bomb.Bomb source) { super(source.getPosition(), source); }
             public void update(double dt, GameWorld world) { events.add("explosion"); }
         }
         var player = new TestPlayer();
-        class TestBomb extends nangorblast.bomb.Bomb implements Updatable {
+        class TestBomb extends nangorblast.bomb.NormalBomb {
             TestBomb() { super(new Position(2, 2), player); }
-            public nangorblast.bomb.BombType type() { return nangorblast.bomb.BombType.NORMAL; }
-            public char symbol() { return 'o'; }
             public void update(double dt, GameWorld world) {
                 events.add("bomb");
-                world.addExplosion(new TestExplosion());
+                world.addExplosion(new TestExplosion(this));
                 deactivate();
             }
         }

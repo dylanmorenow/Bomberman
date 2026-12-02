@@ -7,7 +7,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
-import nangorblast.explosion.Explosion;
 import nangorblast.model.GameState;
 import nangorblast.model.Position;
 
@@ -34,7 +33,7 @@ class GameInitializationTest {
             assertEquals(GameState.MENU, engine.getState());
             engine.start();
             var first = latest.get();
-            first.addExplosion(new Explosion(new Position(2, 2)));
+            first.addExplosion(TestWorlds.explosion(first, 2, 2));
             engine.restart();
             assertNotSame(first, latest.get());
             assertTrue(latest.get().explosions().isEmpty());

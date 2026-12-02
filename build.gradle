@@ -45,3 +45,10 @@ tasks.named('test') {
 tasks.named('run') {
     standardInput = System.in
 }
+
+tasks.named('processResources') {
+    from('config') {
+        include 'green_garden.txt'
+        into 'maps'
+    }
+}

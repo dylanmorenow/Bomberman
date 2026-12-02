@@ -86,9 +86,8 @@ public abstract class Enemy extends Entity implements Updatable, Damageable {
         }
         for (Player player : world.players()) {
             if (player != null && player.isActive()
-                    && position.equals(player.getPosition())
-                    && player instanceof Damageable target) {
-                target.takeDamage(1, DamageSource.ENEMY_CONTACT);
+                    && position.equals(player.getPosition())) {
+                player.receiveHit(DamageSource.ENEMY_CONTACT, world);
             }
         }
     }

@@ -1,19 +1,22 @@
 package nangorblast.bomb;
 
-import nangorblast.core.GameWorld;
 import nangorblast.explosion.Explosion;
 import nangorblast.map.MapGrid;
 import nangorblast.model.Direction;
 import nangorblast.model.Entity;
+import nangorblast.model.GameWorld;
 import nangorblast.model.Position;
+import nangorblast.model.Updatable;
 import nangorblast.player.Player;
 
-public abstract class Bomb extends Entity {
-    protected Player owner;
-    protected int blastRange;
+public abstract class Bomb extends Entity implements Updatable {
+    private static final double KICK_STEP_SECONDS = 0.07;
+    protected final Player owner;
+    protected final int blastRange;
     protected double fuseTime;
     protected boolean exploded;
     protected Direction kickDirection;
+    private double kickElapsed;
 
     public Bomb(Position position, Player owner, int blastRange) {
         super(position);
@@ -29,8 +32,10 @@ public abstract class Bomb extends Entity {
             return;
         }
 
-        // B02: Penanganan pergerakan akibat Bomb Kick jika bom sedang meluncur
-        if (kickDirection != null) {
+        // Simulasikan tendangan hanya sampai fuse berakhir, termasuk ketika tick terlambat.
+        kickElapsed += fuseTime > 0.0 ? Math.min(dt, fuseTime) : dt;
+        while (kickDirection != null && kickElapsed >= KICK_STEP_SECONDS) {
+            kickElapsed -= KICK_STEP_SECONDS;
             Position nextPos = getPosition().move(kickDirection);
             MapGrid map = world.map();
 
@@ -52,8 +57,9 @@ public abstract class Bomb extends Entity {
     }
 
     public void kick(Direction dir) {
-        if (isActive() && !exploded) {
+        if (isActive() && !exploded && kickDirection == null) {
             this.kickDirection = dir;
+            kickElapsed = 0;
         }
     }
 
@@ -71,7 +77,7 @@ public abstract class Bomb extends Entity {
         }
 
         // Membuat ledakan awal dengan chainDepth = 0
-        Explosion explosion = new Explosion(getPosition(), this, 0);
+        Explosion explosion = new Explosion(getPosition(), this);
         world.addExplosion(explosion);
         return explosion;
     }
@@ -83,6 +89,8 @@ public abstract class Bomb extends Entity {
     public Player getOwner() {
         return owner;
     }
+
+    public int getBlastRange() { return blastRange; }
 
     public abstract BombType type();
     public abstract int bossDamage();

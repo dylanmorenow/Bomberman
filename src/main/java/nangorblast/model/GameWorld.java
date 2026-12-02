@@ -25,6 +25,7 @@ public interface GameWorld {
 
     void addBomb(Bomb bomb);
     void addExplosion(Explosion explosion);
+    void addPowerUp(PowerUp powerUp);
     void addScore(int points);
 
     /** true jika tile bisa dimasuki mover: tidak ada block, bomb aktif, enemy, atau batas map. */

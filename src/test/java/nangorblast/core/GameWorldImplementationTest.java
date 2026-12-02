@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import nangorblast.bomb.Bomb;
-import nangorblast.bomb.BombType;
+import nangorblast.bomb.NormalBomb;
 import nangorblast.explosion.Explosion;
 import nangorblast.model.Position;
 import nangorblast.powerup.PowerUp;
@@ -27,10 +27,7 @@ class GameWorldImplementationTest {
         assertTrue(world.isFree(player.getPosition(), player));
         assertFalse(world.isFree(player.getPosition(), null));
 
-        Bomb bomb = new Bomb(new Position(2, 1), player) {
-            public BombType type() { return BombType.NORMAL; }
-            public char symbol() { return 'o'; }
-        };
+        Bomb bomb = new NormalBomb(new Position(2, 1), player);
         world.addBomb(bomb);
         world.addBomb(bomb);
         assertEquals(1, world.bombs().size());
@@ -42,11 +39,11 @@ class GameWorldImplementationTest {
     @Test
     void snapshotsDoNotChangeWhenTheRegistryChanges() {
         var world = TestWorlds.create();
-        var first = new Explosion(new Position(2, 2));
+        var first = TestWorlds.explosion(world, 2, 2);
         world.addExplosion(first);
         var snapshot = world.explosions();
         assertThrows(UnsupportedOperationException.class, snapshot::clear);
-        world.addExplosion(new Explosion(new Position(3, 2)));
+        world.addExplosion(TestWorlds.explosion(world, 3, 2));
         assertEquals(List.of(first), snapshot);
         first.deactivate();
         world.removeInactive();
@@ -81,7 +78,7 @@ class GameWorldImplementationTest {
             var tasks = new java.util.ArrayList<java.util.concurrent.Future<?>>();
             for (int i = 0; i < 100; i++) {
                 tasks.add(executor.submit(() -> {
-                    world.addExplosion(new Explosion(new Position(2, 2)));
+                    world.addExplosion(TestWorlds.explosion(world, 2, 2));
                     world.withLock(() -> world.explosions().forEach(Explosion::deactivate));
                     world.removeInactive();
                 }));

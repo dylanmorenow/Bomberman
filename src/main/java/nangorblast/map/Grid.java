@@ -17,5 +17,7 @@ public interface Grid<T> {
      */
     T cellAt(Position p);
 
-    boolean inBounds(Position p);
+    default boolean inBounds(Position p) {
+        return p != null && p.x() >= 0 && p.y() >= 0 && p.x() < width() && p.y() < height();
+    }
 }

@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 
 import nangorblast.enemy.Enemy;
 import nangorblast.model.DamageSource;
-import nangorblast.model.Damageable;
 import nangorblast.model.GameWorld;
 import nangorblast.model.Position;
 import nangorblast.player.Player;
@@ -205,8 +204,7 @@ public abstract class Boss extends Enemy {
                 continue;
             }
             if (lockedTargetTiles.contains(player.getPosition())
-                    && player instanceof Damageable target
-                    && target.takeDamage(1, DamageSource.BOSS_ATTACK)) {
+                    && player.receiveHit(DamageSource.BOSS_ATTACK, world)) {
                 hitPlayersThisAttack.add(player);
             }
         }
