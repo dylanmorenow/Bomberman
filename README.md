@@ -71,7 +71,7 @@ Package di `src/main/java/nangorblast`:
 
 | Kode | Fitur | PIC | Status |
 | --- | --- | --- | --- |
-| F00 | Inisialisasi Permainan & Restart | Dylan | Belum |
+| F00 | Inisialisasi Permainan & Restart | Dylan | Fondasi sesi tersedia; integrasi modul belum |
 | F00.3 | Validasi Map | Tepan | Belum |
 | F01 | Player | Dhean | Belum |
 | F02 | Bomb (Normal, Pumped, Remote) | Dhean | Belum |
@@ -81,10 +81,14 @@ Package di `src/main/java/nangorblast`:
 | F06 | Power-Up | Tepan | Belum |
 | F07 | Map Green Garden | Tepan | Belum |
 | F08 | Score | Tepan | Belum |
-| F09 | Game Flow (menu, state, game process, game over, pause) | Dylan | Belum |
+| F09 | Game Flow (menu, state, game process, game over, pause) | Dylan | Engine dan input tersedia; menu dan render belum |
 | B01 | GUI | Dylan | Belum |
 | B02 | Bomb Kick | Dhean | Belum |
 | B03 | Map Maker | Tepan | Belum |
 | B04 | Local Multiplayer | Dylan, Dhean | Belum |
 | B05 | Design Pattern | Semua | Belum |
 | BXX | Kreativitas | Daghif | Belum |
+
+Rincian bagian Dylan, pengujian, dan dependensi integrasi tercatat pada
+[progres implementasi](doc/progres-dylan.md). Entry point masih menampilkan pesan
+awal; status fondasi di atas belum berarti game dapat dimainkan secara lengkap.

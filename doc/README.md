@@ -13,3 +13,5 @@ Dokumen kerja untuk review sebelum implementasi:
 
 - [Paket aset Green Garden](../art/green-garden/README.md): tujuh aset awal,
   preview arena, metadata untuk renderer, dan batas integrasi GUI.
+- [Progres implementasi Dylan](progres-dylan.md): perilaku yang sudah diuji,
+  cara integrasi modul, dan batas implementasi pada PR bertingkat.
