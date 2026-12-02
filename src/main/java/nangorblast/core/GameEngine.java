@@ -173,7 +173,7 @@ public final class GameEngine implements AutoCloseable {
             update(world.players(), dtSeconds, world);
             update(world.enemies(), dtSeconds, world);
             update(world.bombs(), dtSeconds, world);
-            update(world.explosions(), dtSeconds, world);
+            updateExplosions(world, dtSeconds);
             world.removeInactive();
             timer.tick(dtSeconds);
             checkGameOver(current);
@@ -188,11 +188,27 @@ public final class GameEngine implements AutoCloseable {
         }
     }
 
+    private void updateExplosions(GameWorldImplementation world, double dt) {
+        var existing = world.explosions();
+        // Setiap bom aktif dapat menambah paling banyak satu ledakan. Iterasi, tanpa rekursi.
+        int limit = existing.size() + world.bombs().size();
+        for (int i = 0; i < limit; i++) {
+            var explosions = i < existing.size() ? existing : world.explosions();
+            if (i >= explosions.size()) {
+                break;
+            }
+            var explosion = explosions.get(i);
+            if (explosion.isActive()) {
+                explosion.update(dt, world);
+            }
+        }
+    }
+
     private void checkGameOver(GameSession current) {
         // LOSE diprioritaskan jika syarat menang dan waktu/nyawa habis bersamaan.
         if (timer.isExpired() || current.remainingLives() <= 0) {
             state = GameState.LOSE;
-        } else if (current.world().enemies().isEmpty() && current.hasReachedExit()) {
+        } else if (current.exitUnlocked() && current.hasReachedExit()) {
             state = GameState.WIN;
             current.awardWinBonus(timer.getRemaining());
         } else {
@@ -221,6 +237,14 @@ public final class GameEngine implements AutoCloseable {
 
     public synchronized int getRemainingSeconds() {
         return timer.getRemaining();
+    }
+
+    public synchronized GameSnapshot snapshot() {
+        int seconds = timer.getRemaining();
+        if (session == null) {
+            return GameSnapshot.empty(state, seconds);
+        }
+        return session.world().readLocked(() -> GameSnapshot.capture(state, seconds, session));
     }
 
     private void ensureOpen() {

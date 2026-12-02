@@ -1,10 +1,16 @@
 package nangorblast.map;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+
 import nangorblast.block.Block;
 import nangorblast.block.DestructibleBlock;
 import nangorblast.block.IndestructibleBlock;
 import nangorblast.block.ReinforcedBlock;
+import nangorblast.boss.Draco;
 import nangorblast.enemy.Enemy;
+import nangorblast.enemy.NormalEnemy;
 import nangorblast.model.Position;
 import nangorblast.powerup.PowerUp;
 import nangorblast.powerup.PowerUpType;
@@ -29,12 +35,20 @@ public class EntityFactory {
         };
     }
 
-    /**
-     * Belum bisa: kelas Normal Enemy dan Draco (Daghif) belum ada di repo.
-     * Isi setelah keduanya tersedia: simbol 'E' menjadi normal enemy, 'B' menjadi Draco.
-     */
-    public Enemy createEnemy(char symbol, Position p, MapGrid map) {
-        throw new UnsupportedOperationException("NormalEnemy/Draco belum ada (Daghif)");
+    public List<Enemy> createEnemies(MapGrid map) {
+        var spawns = map.enemySpawns();
+        var reserved = new HashSet<>(spawns);
+        reserved.add(map.playerSpawn());
+        reserved.add(map.bossSpawn());
+        reserved.add(map.exit());
+        List<Enemy> enemies = new ArrayList<>();
+        for (int i = 0; i < spawns.size(); i++) {
+            enemies.add(new NormalEnemy(spawns.get(i), map, i % 2 == 1, reserved));
+        }
+        Draco boss = new Draco(map.bossSpawn());
+        boss.setBossArea(map.bossArea());
+        enemies.add(boss);
+        return enemies;
     }
 
     /** Membuat power-up dari simbol {@code PowerUp.symbol()}. @throws IllegalArgumentException jika tidak dikenal */

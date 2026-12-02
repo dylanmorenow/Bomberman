@@ -1,6 +1,8 @@
 package nangorblast.map;
 
 import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -43,6 +45,23 @@ public class MapLoader {
             throw new InvalidMapException("Gagal membaca map: " + path, e);
         }
         return parse(lines);
+    }
+
+    public GameMap loadDefault() throws InvalidMapException {
+        try (var input = MapLoader.class.getResourceAsStream("/maps/green_garden.txt")) {
+            if (input == null) {
+                throw new InvalidMapException("Map Green Garden tidak tersedia di distribusi");
+            }
+            var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
+            var lines = new ArrayList<String>();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                lines.add(line);
+            }
+            return parse(lines);
+        } catch (IOException e) {
+            throw new InvalidMapException("Gagal membaca map Green Garden", e);
+        }
     }
 
     public GameMap parse(List<String> lines) throws InvalidMapException {

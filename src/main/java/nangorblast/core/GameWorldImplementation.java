@@ -30,7 +30,7 @@ public final class GameWorldImplementation implements GameWorld {
     private final EntityRegistry<PowerUp> powerUps = new EntityRegistry<>();
     private final IntConsumer scoreAdder;
 
-    /** scoreAdder mendelegasikan score ke modul Tepan, tanpa penyimpanan kedua. */
+    /** Perubahan skor diteruskan ke sesi yang memiliki world. */
     public GameWorldImplementation(MapGrid map, List<Player> players,
                                    List<Enemy> enemies, IntConsumer scoreAdder) {
         this.map = Objects.requireNonNull(map);
@@ -99,6 +99,7 @@ public final class GameWorldImplementation implements GameWorld {
         withLock(() -> explosions.add(explosion));
     }
 
+    @Override
     public void addPowerUp(PowerUp powerUp) {
         withLock(() -> powerUps.add(powerUp));
     }
@@ -114,9 +115,7 @@ public final class GameWorldImplementation implements GameWorld {
     @Override
     public boolean isFree(Position position, Entity mover) {
         Objects.requireNonNull(position);
-        return readLocked(() -> position.x() >= 0 && position.x() < map.width()
-                && position.y() >= 0 && position.y() < map.height()
-                && map.isWalkable(position)
+        return readLocked(() -> map.inBounds(position) && map.isWalkable(position)
                 && !occupied(players, position, mover)
                 && !occupied(enemies.all(), position, mover)
                 && !occupied(bombs.all(), position, mover));

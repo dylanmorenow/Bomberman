@@ -11,24 +11,25 @@ import nangorblast.bomb.BombType;
 import nangorblast.bomb.NormalBomb;
 import nangorblast.bomb.PumpedBomb;
 import nangorblast.bomb.RemoteBomb;
-import nangorblast.core.GameWorld;
 import nangorblast.map.MapGrid;
 import nangorblast.model.DamageSource;
 import nangorblast.model.Damageable;
 import nangorblast.model.Direction;
 import nangorblast.model.Entity;
+import nangorblast.model.GameWorld;
 import nangorblast.model.Position;
+import nangorblast.model.Updatable;
 import nangorblast.powerup.PowerUp;
 
-public class Player extends Entity implements Damageable {
+public class Player extends Entity implements Damageable, Updatable {
     private static final int MAX_LIVES = 5;
     private static final int MAX_BOMB_CAPACITY = 3;
     private static final int MAX_BLAST_RANGE = 5;
     private static final double INVULNERABLE_TIME = 1.5;
     private static final double MAX_SPEED_MULTIPLIER = 2.0;
 
-    private int playerIndex;
-    private Position spawnPosition;
+    private final int playerIndex;
+    private final Position spawnPosition;
     private Direction direction;
     private int lives = 3;
     private int bombCapacity = 1;
@@ -36,7 +37,6 @@ public class Player extends Entity implements Damageable {
     private int blastRange = 1;
     private double speedMultiplier = 1.0;
     private double moveCooldown;
-    private Bomb leavingBomb;
     private double invulnerableTimer;
     private boolean remoteUnlocked;
     private BombType selectedBomb;
@@ -48,7 +48,6 @@ public class Player extends Entity implements Damageable {
         this.direction = Direction.DOWN;
         this.activeBombs = 0;
         this.moveCooldown = 0.0;
-        this.leavingBomb = null;
         this.invulnerableTimer = 0.0;
         this.remoteUnlocked = false;
         this.selectedBomb = BombType.NORMAL;
@@ -81,10 +80,6 @@ public class Player extends Entity implements Damageable {
         setPosition(target);
         moveCooldown = 0.2 / speedMultiplier;
 
-        if (leavingBomb != null && !leavingBomb.getPosition().equals(target)) {
-            leavingBomb = null;
-        }
-
         for (PowerUp powerUp : world.powerUps()) {
             if (powerUp.isActive() && powerUp.getPosition().equals(target)) {
                 powerUp.applyTo(this);
@@ -105,6 +100,9 @@ public class Player extends Entity implements Damageable {
         }
 
         Position currentPos = getPosition();
+        if (!world.map().isWalkable(currentPos)) {
+            throw new BombPlacementException("Tile ini tidak dapat ditempati bomb.");
+        }
         for (Bomb existing : world.bombs()) {
             if (existing.isActive() && !existing.isExploded() && existing.getPosition().equals(currentPos)) {
                 throw new BombPlacementException("Tile sudah ditempati bomb aktif lain.");
@@ -119,7 +117,6 @@ public class Player extends Entity implements Damageable {
         }
 
         activeBombs++;
-        leavingBomb = bomb;
         world.addBomb(bomb);
         return bomb;
     }
@@ -174,9 +171,17 @@ public class Player extends Entity implements Damageable {
         return true;
     }
 
-    @Override
     public boolean isAlive() {
         return lives > 0;
+    }
+
+    /** Damage yang berhasil langsung memindahkan pemain yang masih hidup. */
+    public boolean receiveHit(DamageSource source, GameWorld world) {
+        if (!takeDamage(1, source)) {
+            return false;
+        }
+        respawn(world);
+        return true;
     }
 
     public void respawn(GameWorld world) {
@@ -195,33 +200,34 @@ public class Player extends Entity implements Damageable {
 
             while (!queue.isEmpty()) {
                 Position current = queue.poll();
-                boolean found = false;
                 for (Direction d : Direction.values()) {
                     Position next = current.move(d);
-                    if (map.inBounds(next) && !visited.contains(next)) {
-                        if (map.isWalkable(next) && world.isFree(next, this)) {
-                            safePos = next;
-                            found = true;
-                            break;
+                    if (map.inBounds(next) && map.isWalkable(next) && visited.add(next)) {
+                        if (world.isFree(next, this)) {
+                            setPosition(next);
+                            return;
                         }
-                        visited.add(next);
                         queue.add(next);
                     }
                 }
-                if (found) {
-                    break;
-                }
             }
+            return; // Tidak ada lantai kosong yang terhubung dengan spawn.
         }
 
         setPosition(safePos);
-        leavingBomb = null;
-        invulnerableTimer = INVULNERABLE_TIME;
     }
 
     public boolean isInvulnerable() {
         return invulnerableTimer > 0.0;
     }
+
+    public int getLives() { return lives; }
+    public int getBombCapacity() { return bombCapacity; }
+    public int getActiveBombs() { return activeBombs; }
+    public int getBlastRange() { return blastRange; }
+    public boolean isRemoteUnlocked() { return remoteUnlocked; }
+    public BombType getSelectedBomb() { return selectedBomb; }
+    public Direction getDirection() { return direction; }
 
     public void increaseBombCapacity() {
         if (bombCapacity < MAX_BOMB_CAPACITY) {
@@ -259,9 +265,6 @@ public class Player extends Entity implements Damageable {
         }
         if (invulnerableTimer > 0.0) {
             invulnerableTimer = Math.max(0.0, invulnerableTimer - dt);
-        }
-        if (leavingBomb != null && (!leavingBomb.isActive() || leavingBomb.isExploded())) {
-            leavingBomb = null;
         }
     }
 

@@ -72,11 +72,6 @@ public class GameMap implements MapGrid {
     }
 
     @Override
-    public boolean inBounds(Position p) {
-        return p != null && p.x() >= 0 && p.y() >= 0 && p.x() < width() && p.y() < height();
-    }
-
-    @Override
     public Tile cellAt(Position p) {
         if (!inBounds(p)) {
             throw new IndexOutOfBoundsException("Di luar map: " + p);

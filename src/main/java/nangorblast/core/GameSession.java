@@ -13,6 +13,10 @@ public interface GameSession {
     /** True jika pemain yang masih hidup berada pada exit. */
     boolean hasReachedExit();
 
-    /** Delegasikan ke ScoreManager; engine menjamin pemanggilan sekali pada WIN. */
+    /** Engine menjamin pemanggilan sekali pada WIN. */
     void awardWinBonus(int secondsLeft);
+
+    default int score() { return 0; }
+
+    default boolean exitUnlocked() { return world().enemies().isEmpty(); }
 }
