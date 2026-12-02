@@ -212,7 +212,8 @@ final class GardenScene {
         float centerZ = (height - 1) * 0.5f;
         camera.setParallelProjection(true);
         camera.setFrustum(0.1f, 80, -halfHeight * aspect, halfHeight * aspect, halfHeight, -halfHeight);
-        camera.setLocation(new Vector3f(centerX, 14.3f, centerZ + 10.9f));
+        // Sudut tiga perempat memperlihatkan sisi model tanpa memotong tepi arena.
+        camera.setLocation(new Vector3f(centerX + 5.1f, 11.5f, centerZ + 17.2f));
         camera.lookAt(new Vector3f(centerX, 0, centerZ), Vector3f.UNIT_Y);
     }
 
