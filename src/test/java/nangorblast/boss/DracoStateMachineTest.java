@@ -73,7 +73,7 @@ class DracoStateMachineTest {
     @Test
     void wingGustDoesNotMakeDracoVulnerable() {
         StubMapGrid map = BossTestFixtures.openMap(14, 10);
-        DamageablePlayer player = new DamageablePlayer(new Position(7, 7));
+        DamageablePlayer player = new DamageablePlayer(new Position(6, 6));
         StubGameWorld world = new StubGameWorld(map, player);
         Draco draco = new Draco(new Position(5, 5), 0.0, new FixedRandom(0));
         world.addEnemy(draco);
@@ -108,13 +108,14 @@ class DracoStateMachineTest {
     @Test
     void repeatsOnlyAvailablePatternIfNoOtherChoice() {
         StubMapGrid map = BossTestFixtures.openMap(14, 10);
-        DamageablePlayer player = new DamageablePlayer(new Position(8, 8));
+        DamageablePlayer player = new DamageablePlayer(new Position(6, 6));
         StubGameWorld world = new StubGameWorld(map, player);
         Draco draco = new Draco(new Position(5, 5), 0.0, new FixedRandom(0));
         world.addEnemy(draco);
 
         draco.update(0.0, world);
         AttackPattern first = draco.getCurrentPattern();
+        assertInstanceOf(WingGustAttack.class, first);
         draco.update(Boss.WARNING_DURATION, world);
         draco.update(WingGustAttack.DURATION, world);
         draco.update(Boss.COOLDOWN_DURATION, world);
