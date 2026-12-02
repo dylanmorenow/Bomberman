@@ -9,16 +9,17 @@ import com.googlecode.lanterna.graphics.TextGraphics;
 import com.googlecode.lanterna.screen.Screen;
 
 import nangorblast.core.GameSnapshot;
+import nangorblast.core.PlayMode;
 import nangorblast.model.GameState;
 import nangorblast.model.Position;
 
 final class CliRenderer implements Renderer {
     private final Screen screen;
-    private final boolean coop;
+    private final PlayMode mode;
 
-    CliRenderer(Screen screen, boolean coop) {
+    CliRenderer(Screen screen, PlayMode mode) {
         this.screen = screen;
-        this.coop = coop;
+        this.mode = mode;
     }
 
     void menu(boolean help, String notice) throws IOException {
@@ -26,8 +27,11 @@ final class CliRenderer implements Renderer {
         write(canvas, 2, 1, title(), TextColor.ANSI.GREEN_BRIGHT);
         var lines = new ArrayList<>(help ? List.of(
                 "HOW TO PLAY",
-                coop ? "Kalahkan Draco dan bawa satu pemain hidup ke X." :
-                        "Kalahkan lima musuh dan Draco, lalu capai X dalam 300 detik.",
+                switch (mode) {
+                    case COOP -> "Kalahkan Draco dan bawa satu pemain hidup ke X.";
+                    case DRACO_PRACTICE -> "Mulai dekat Draco. Latih timing saat dia rentan.";
+                    case SOLO -> "Kalahkan lima musuh dan Draco, lalu capai X dalam 300 detik.";
+                },
                 "W A S D  Bergerak          Spasi  Pasang bom",
                 "1 Normal  /  2 Pumped  /  3 Remote       Q  Detonasi",
                 "Esc  Jeda/lanjut         R  Ulang         M  Menu",
@@ -36,7 +40,7 @@ final class CliRenderer implements Renderer {
                 "Draco rentan setelah Fire Breath atau Swoop.") : List.of(
                 "[1] Start Game", "[2] How to Play", "[3] Exit"));
         if (help) {
-            if (coop) {
+            if (mode == PlayMode.COOP) {
                 lines.add("P2   Panah gerak   Enter bom   7/8/9 tipe   0 detonasi");
             }
             lines.add("Esc / M  Kembali");
@@ -78,8 +82,11 @@ final class CliRenderer implements Renderer {
                     boss.vulnerable() ? TextColor.ANSI.GREEN_BRIGHT : TextColor.ANSI.YELLOW);
         }
         if (frame.state() == GameState.PLAYING) {
+            if (mode == PlayMode.DRACO_PRACTICE) {
+                write(canvas, 2, row++, DracoPracticeHint.text(frame.boss()), TextColor.ANSI.YELLOW_BRIGHT);
+            }
             write(canvas, 2, row++, "WASD  Spasi  1/2/3  Q  Esc", TextColor.ANSI.WHITE);
-            if (coop) {
+            if (mode == PlayMode.COOP) {
                 write(canvas, 2, row, "P2   Panah  Enter  7/8/9  0", TextColor.ANSI.WHITE);
             }
         } else if (frame.state() == GameState.PAUSED) {
@@ -92,7 +99,11 @@ final class CliRenderer implements Renderer {
     }
 
     private String title() {
-        return "NANGOR BLAST  /  GREEN GARDEN" + (coop ? " CO-OP" : "");
+        return "NANGOR BLAST  /  " + switch (mode) {
+            case SOLO -> "GREEN GARDEN";
+            case COOP -> "GREEN GARDEN CO-OP";
+            case DRACO_PRACTICE -> "LATIHAN DRACO";
+        };
     }
 
     private TextGraphics begin() {

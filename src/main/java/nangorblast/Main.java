@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 
 import nangorblast.core.GameEngine;
 import nangorblast.core.GreenGardenSessionFactory;
+import nangorblast.core.PlayMode;
 import nangorblast.map.InvalidMapException;
 import nangorblast.ui.CliGame;
 import nangorblast.ui.MapMaker;
@@ -27,27 +28,30 @@ public final class Main {
         }
         String mapPath = null;
         boolean gui = false;
-        boolean coop = false;
+        PlayMode mode = PlayMode.SOLO;
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--gui") && !gui) {
                 gui = true;
-            } else if (args[i].equals("--coop") && !coop) {
-                coop = true;
+            } else if (args[i].equals("--coop") && mode == PlayMode.SOLO) {
+                mode = PlayMode.COOP;
+            } else if (args[i].equals("--practice") && mode == PlayMode.SOLO) {
+                mode = PlayMode.DRACO_PRACTICE;
             } else if (args[i].equals("--map") && mapPath == null && i + 1 < args.length
                     && !args[i + 1].isBlank() && !args[i + 1].startsWith("--")) {
                 mapPath = args[++i];
             } else {
-                System.err.println("Penggunaan: nangor-blast [--gui] [--coop] [--map FILE] atau nangor-blast --edit FILE");
+                System.err.println("Penggunaan: nangor-blast [--gui] [--coop | --practice] [--map FILE]"
+                        + " atau nangor-blast --edit FILE");
                 return;
             }
         }
-        var sessionFactory = new GreenGardenSessionFactory(mapPath, coop);
+        var sessionFactory = new GreenGardenSessionFactory(mapPath, mode);
         if (gui) {
-            GardenGame.launch(sessionFactory, coop);
+            GardenGame.launch(sessionFactory, mode);
             return;
         }
         try (var engine = new GameEngine(sessionFactory)) {
-            CliGame.run(engine, coop);
+            CliGame.run(engine, mode);
         } catch (IOException terminalFailure) {
             LoggerFactory.getLogger(Main.class).error("Terminal tidak dapat dibuka", terminalFailure);
             System.err.println("Terminal tidak dapat dibuka. Jalankan dari terminal interaktif.");

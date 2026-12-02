@@ -91,6 +91,10 @@ public abstract class Boss extends Enemy {
         return vulnerable && isAlive();
     }
 
+    public double getVulnerableSeconds() {
+        return isVulnerable() ? vulnerableTimer : 0;
+    }
+
     @Override
     public char symbol() {
         return 'B';

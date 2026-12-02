@@ -74,6 +74,10 @@ ada, editor mulai dari layout Green Garden. Ubah block, spawn, exit, dan
 power-up dengan tombol yang tampil di layar. Tekan **V** untuk mengecek layout
 dan **Enter** untuk menyimpannya. Jalankan ulang dengan `--map FILE` untuk bermain.
 
+Pakai `--practice` untuk latihan Draco. Sesi solo dimulai di arena Draco dengan
+Pumped Bomb terpilih dan Remote Bomb sudah terbuka. HUD menampilkan nama serangan
+dan hitung mundur saat Draco rentan. Tekan **R** untuk mengulang dari arena.
+
 ## Struktur folder
 
 ```
@@ -122,7 +126,7 @@ Package di `src/main/java/nangorblast`:
 | B03 | Map Maker | Tepan | Editor terminal, validasi, simpan dan muat map |
 | B04 | Local Multiplayer | Dylan, Dhean | Co-op dua pemain di CLI dan GUI |
 | B05 | Design Pattern | Semua | Command, Strategy, Factory, dan Observer |
-| BXX | Kreativitas | Daghif | Belum |
+| BXX | Kreativitas | Daghif | Latihan Draco dengan telegraph dan hitung mundur |
 
 Simulasi berjalan pada satu worker. Input keyboard mengantre Command dan renderer
 membaca snapshot yang diambil setelah simulasi melepas lock dunia. Dokumentasi
