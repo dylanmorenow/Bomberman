@@ -56,6 +56,13 @@ Ambil `r` untuk membuka Remote Bomb. Pumped Bomb menghancurkan Reinforced Block
 (`R`) dan memberi dua damage ke Draco selama fase rentan setelah Fire Breath atau
 Swoop. Pintu keluar terbuka setelah kelima Normal Enemy dan Draco dikalahkan.
 
+Tambahkan `--gui` untuk membuka arena 3D dengan model Green Garden dan kontrol
+yang sama. Mode ini membutuhkan desktop dengan dukungan OpenGL.
+
+```bat
+build\install\nangor-blast\bin\nangor-blast.bat --gui
+```
+
 ## Struktur folder
 
 ```
@@ -99,7 +106,7 @@ Package di `src/main/java/nangorblast`:
 | F07 | Map Green Garden | Tepan | Layout 14 × 10 sesuai spesifikasi |
 | F08 | Score | Tepan | Skor kill, bonus kemenangan sekali, dan skor akhir |
 | F09 | Game Flow (menu, state, game process, game over, pause) | Dylan | CLI Lanterna dan worker simulasi |
-| B01 | GUI | Dylan | Model 3D tersedia |
+| B01 | GUI | Dylan | Arena 3D jMonkeyEngine, model GLB dan HUD |
 | B02 | Bomb Kick | Dhean | Bergerak ke arah bom untuk menendangnya |
 | B03 | Map Maker | Tepan | Belum |
 | B04 | Local Multiplayer | Dylan, Dhean | Belum |

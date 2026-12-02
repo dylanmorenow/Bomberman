@@ -19,6 +19,13 @@ dependencies {
     // Tampilan terminal real-time (baca tombol tanpa Enter)
     implementation 'com.googlecode.lanterna:lanterna:3.1.3'
 
+    // Renderer 3D opsional. CLI tetap menjadi mode default.
+    def jmeVersion = '3.9.0-stable'
+    implementation "org.jmonkeyengine:jme3-core:${jmeVersion}"
+    implementation "org.jmonkeyengine:jme3-plugins:${jmeVersion}"
+    runtimeOnly "org.jmonkeyengine:jme3-desktop:${jmeVersion}"
+    runtimeOnly "org.jmonkeyengine:jme3-lwjgl3:${jmeVersion}"
+
     // Logging terstruktur ke logs/game.log
     implementation 'org.slf4j:slf4j-api:2.0.16'
     runtimeOnly 'ch.qos.logback:logback-classic:1.5.12'
