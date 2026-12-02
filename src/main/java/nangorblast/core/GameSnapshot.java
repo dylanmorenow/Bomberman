@@ -8,6 +8,7 @@ import java.util.Map;
 import nangorblast.block.Block;
 import nangorblast.bomb.BombType;
 import nangorblast.boss.Boss;
+import nangorblast.boss.BossState;
 import nangorblast.boss.WingGustAttack;
 import nangorblast.model.Direction;
 import nangorblast.model.Entity;
@@ -22,7 +23,8 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
     public record Sprite(Position position, char symbol, Direction direction) { }
     public record PlayerStatus(int lives, int bombCapacity, int activeBombs, int blastRange,
                                BombType selectedBomb, boolean remoteUnlocked, boolean invulnerable) { }
-    public record BossStatus(int health, int maxHealth, int phase, boolean vulnerable) { }
+    public record BossStatus(int health, int maxHealth, int phase, boolean vulnerable, BossState stage,
+                             String attack, int vulnerableTenths) { }
 
     static GameSnapshot empty(GameState state, int seconds) {
         return new GameSnapshot(state, seconds, 0, 0, 0, Map.of(), null, false, List.of(), List.of(), 0, null);
@@ -47,8 +49,10 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
                 boss.getWarningTiles().forEach(tile -> sprites.add(new Sprite(tile, '!', null)));
                 char symbol = boss.getCurrentPattern() instanceof WingGustAttack ? '~' : '^';
                 boss.getActiveTiles().forEach(tile -> sprites.add(new Sprite(tile, symbol, null)));
-                bossStatus = new BossStatus(boss.getHealth(), boss.getMaxHealth(),
-                        boss.getCurrentPhase(), boss.isVulnerable());
+                var attack = boss.getCurrentPattern();
+                bossStatus = new BossStatus(boss.getHealth(), boss.getMaxHealth(), boss.getCurrentPhase(),
+                        boss.isVulnerable(), boss.getBossState(), attack == null ? "" : attack.toString(),
+                        (int) Math.ceil(boss.getVulnerableSeconds() * 10));
             }
             add(sprites, enemy, enemy.getDirection());
         }

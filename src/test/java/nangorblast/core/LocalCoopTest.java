@@ -11,7 +11,7 @@ import nangorblast.model.DamageSource;
 import nangorblast.model.GameState;
 
 class LocalCoopTest {
-    private final GreenGardenSessionFactory factory = new GreenGardenSessionFactory(null, true);
+    private final GreenGardenSessionFactory factory = new GreenGardenSessionFactory(null, PlayMode.COOP);
 
     @Test
     void twoPlayersHaveIndependentControlsStatsAndBombs() throws Exception {
