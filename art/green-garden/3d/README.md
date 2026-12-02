@@ -24,18 +24,20 @@ unit tile, sedangkan `triangles` dihitung setelah GLB diimpor ulang.
 Gambar `exit-lock` di depan arch untuk pintu terkunci. Gambar `warning-tile`
 pada tile yang ditandai engine. `explosion-tile` dapat dipakai untuk ledakan dan
 Fire Breath, sementara `gust-tile` menandai Wing Gust. Bite dan Swoop memakai
-pose Draco dan overlay bahaya. Model bersifat statis. Rig dan animasi badan,
-pergantian state visual, serta HUD menjadi pekerjaan integrasi GUI.
+pose Draco dan overlay bahaya. Model karakter bersifat statis. Engine
+mengatur arah hadap, perpindahan, status rentan Draco, dan tile bahaya.
 
 ## Sumber dan pemeriksaan
 
-Block batu, peti, reinforced block, pintu, dan Deeper dibuat dengan Tripo H2.5
-dari referensi Green Garden milik proyek, lalu dirapikan di Blender. Normal
-bomb dan 15 model tambahan dibuat di Blender. Lantai memakai tekstur dari
-paket awal. Model Tripo mencantumkan sumbernya di manifest.
+Block batu, peti, reinforced block, pintu, Deeper, Draco, Patrol Enemy,
+dan Chase Enemy dibuat dengan Tripo Studio H2.5 dari referensi orisinal
+Green Garden, lalu dirapikan di Blender. Pivot tiga model musuh berada
+di tengah telapak kaki supaya posisi mereka konsisten saat berputar.
+Normal bomb dan 12 model lainnya dibuat di Blender. Lantai memakai tekstur
+dari paket awal. Sumber tiap model tercatat di manifest.
 [Ketentuan Tripo Studio, §5.2.1](https://www.tripo3d.ai/terms)
 
-Untuk membuat ulang 15 model tambahan atau memeriksa paket, jalankan dari root
+Untuk membuat ulang 12 model Blender atau memeriksa paket, jalankan dari root
 repository dengan Blender 4.5 atau lebih baru:
 
 ```powershell
