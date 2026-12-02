@@ -8,6 +8,7 @@ import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 
 import nangorblast.core.GameEngine;
 import nangorblast.core.GameInitializationException;
+import nangorblast.core.PlayMode;
 import nangorblast.input.InputHandler;
 import nangorblast.input.LanternaKeySource;
 import nangorblast.input.PlayerCommands;
@@ -16,16 +17,16 @@ import nangorblast.model.GameState;
 public final class CliGame {
     private CliGame() { }
 
-    public static void run(GameEngine engine, boolean coop) throws IOException, InterruptedException {
+    public static void run(GameEngine engine, PlayMode mode) throws IOException, InterruptedException {
         try (var screen = new DefaultTerminalFactory().setForceTextTerminal(true).createScreen()) {
             screen.startScreen();
-            run(engine, screen, coop);
+            run(engine, screen, mode);
         }
     }
 
-    static void run(GameEngine engine, Screen screen, boolean coop) throws IOException, InterruptedException {
+    static void run(GameEngine engine, Screen screen, PlayMode mode) throws IOException, InterruptedException {
         screen.setCursorPosition(null);
-        var view = new CliRenderer(screen, coop);
+        var view = new CliRenderer(screen, mode);
         var notice = "";
         boolean help = false;
         try (var input = new InputHandler(new LanternaKeySource(screen), engine, PlayerCommands.bindings())) {

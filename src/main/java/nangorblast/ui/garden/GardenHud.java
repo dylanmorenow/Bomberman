@@ -15,7 +15,9 @@ import com.jme3.scene.Node;
 import com.jme3.scene.shape.Quad;
 
 import nangorblast.core.GameSnapshot;
+import nangorblast.core.PlayMode;
 import nangorblast.model.GameState;
+import nangorblast.ui.DracoPracticeHint;
 
 final class GardenHud {
     static final int WIDTH = 1120;
@@ -30,17 +32,17 @@ final class GardenHud {
     private final Node layer = new Node("HUD");
     private final AssetManager assets;
     private final BitmapFont font;
-    private final boolean coop;
+    private final PlayMode mode;
     private final List<Button> buttons = new ArrayList<>();
     private float offsetX;
     private float offsetY;
     private float scale = 1;
     private Object previous;
 
-    GardenHud(AssetManager assets, Node parent, boolean coop) {
+    GardenHud(AssetManager assets, Node parent, PlayMode mode) {
         this.assets = assets;
         this.font = assets.loadFont("Interface/Fonts/Default.fnt");
-        this.coop = coop;
+        this.mode = mode;
         parent.attachChild(layer);
     }
 
@@ -57,16 +59,23 @@ final class GardenHud {
             return;
         }
         panel(30, 134, 390, help ? 482 : 412);
-        text(coop ? "GREEN GARDEN  /  CO-OP" : "GREEN GARDEN", 57, help ? 586 : 515, 18, MINT, 3);
+        text(areaTitle(), 57, help ? 586 : 515, 18, MINT, 3);
         text(help ? "How to Play" : "Nangor Blast", 55, help ? 548 : 476, 46, TEXT, 3);
         if (help) {
-            text(coop ? "Kalahkan Draco bersama-sama." : "Kalahkan lima musuh dan Draco.", 57, 476, 19, TEXT, 3);
-            text(coop ? "Satu pemain hidup mencapai pintu keluar." : "Capai pintu keluar dalam 300 detik.",
-                    57, 446, 18, TEXT, 3);
+            text(switch (mode) {
+                case COOP -> "Kalahkan Draco bersama-sama.";
+                case DRACO_PRACTICE -> "Mulai di dekat Draco.";
+                case SOLO -> "Kalahkan lima musuh dan Draco.";
+            }, 57, 476, 19, TEXT, 3);
+            text(switch (mode) {
+                case COOP -> "Satu pemain hidup mencapai pintu keluar.";
+                case DRACO_PRACTICE -> "Latih timing bom pada jendela rentan.";
+                case SOLO -> "Capai pintu keluar dalam 300 detik.";
+            }, 57, 446, 18, TEXT, 3);
             text("WASD   Gerak      Spasi   Pasang bom", 57, 396, 18, MUTED, 3);
             text("1 / 2 / 3   Pilih bom      Q   Detonasi", 57, 366, 18, MUTED, 3);
             text("Esc   Jeda      R   Ulang      M   Menu", 57, 336, 18, MUTED, 3);
-            if (coop) {
+            if (mode == PlayMode.COOP) {
                 text("P2   Panah gerak      Enter pasang bom", 57, 286, 18, MINT, 3);
                 text("7 / 8 / 9   Pilih bom      0   Detonasi", 57, 256, 18, MINT, 3);
             } else {
@@ -93,7 +102,7 @@ final class GardenHud {
         }
         panel(22, 629, 1076, 72);
         text("NANGOR BLAST", 43, 680, 14, MINT, 3);
-        text(coop ? "Green Garden Co-op" : "Green Garden", 42, 660, 25, TEXT, 3);
+        text(areaTitle(), 42, 657, 21, TEXT, 3);
         stat("WAKTU", String.format("%02d:%02d", frame.seconds() / 60, frame.seconds() % 60), 299);
         stat("SKOR", Integer.toString(frame.score()), 445);
         stat("MUSUH", Integer.toString(frame.enemiesLeft()), 586);
@@ -118,6 +127,9 @@ final class GardenHud {
         }
         text("Esc Jeda / Lanjut", 913, 60, 16, MUTED, 3);
         text("R Ulang   M Menu", 913, 39, 16, MUTED, 3);
+        if (mode == PlayMode.DRACO_PRACTICE) {
+            text(DracoPracticeHint.text(frame.boss()), 395, 58, 18, GOLD, 3);
+        }
         if (frame.state() != GameState.PLAYING) {
             panel(355, 230, 410, 263);
             String title = switch (frame.state()) {
@@ -136,6 +148,14 @@ final class GardenHud {
             button(385, 256, 163, 46, "[R] Ulang", "restart", frame.state() != GameState.PAUSED);
             button(568, 256, 167, 46, "[M] Menu", "back", false);
         }
+    }
+
+    private String areaTitle() {
+        return switch (mode) {
+            case SOLO -> "Green Garden";
+            case COOP -> "Green Garden Co-op";
+            case DRACO_PRACTICE -> "Latihan Draco";
+        };
     }
 
     String click(Vector2f cursor) {

@@ -19,6 +19,7 @@ import nangorblast.core.GameEngine;
 import nangorblast.core.GameInitializationException;
 import nangorblast.core.GameSnapshot;
 import nangorblast.core.GreenGardenSessionFactory;
+import nangorblast.core.PlayMode;
 import nangorblast.core.SessionFactory;
 import nangorblast.input.InputHandler;
 import nangorblast.input.InputKey;
@@ -41,7 +42,7 @@ public final class GardenGame extends SimpleApplication {
     private static final EnumSet<InputKey> MOVEMENT = EnumSet.of(InputKey.W, InputKey.A, InputKey.S, InputKey.D,
             InputKey.UP, InputKey.LEFT, InputKey.DOWN, InputKey.RIGHT);
     private final GameEngine engine;
-    private final boolean coop;
+    private final PlayMode mode;
     private final Map<InputKey, Float> held = new HashMap<>();
     private InputHandler controller;
     private GardenScene scene;
@@ -51,13 +52,13 @@ public final class GardenGame extends SimpleApplication {
     private String notice = "";
     private boolean help;
 
-    private GardenGame(SessionFactory factory, boolean coop) {
+    private GardenGame(SessionFactory factory, PlayMode mode) {
         engine = new GameEngine(factory);
-        this.coop = coop;
+        this.mode = mode;
     }
 
-    public static void launch(SessionFactory factory, boolean coop) {
-        var game = new GardenGame(factory, coop);
+    public static void launch(SessionFactory factory, PlayMode mode) {
+        var game = new GardenGame(factory, mode);
         var settings = new AppSettings(true);
         settings.setTitle("Nangor Blast | Green Garden");
         settings.setResolution(1280, 820);
@@ -80,9 +81,9 @@ public final class GardenGame extends SimpleApplication {
         inputManager.setCursorVisible(true);
         controller = new InputHandler(() -> Optional.ofNullable(nextKey), engine, PlayerCommands.bindings());
         scene = new GardenScene(assetManager, rootNode, cam, viewPort);
-        hud = new GardenHud(assetManager, guiNode, coop);
+        hud = new GardenHud(assetManager, guiNode, mode);
         hud.resize(cam.getWidth(), cam.getHeight());
-        try (var demo = new GameEngine(new GreenGardenSessionFactory(null, coop))) {
+        try (var demo = new GameEngine(new GreenGardenSessionFactory(null, mode))) {
             // Preview memakai layout bawaan dan tidak menjalankan simulasi.
             demo.start();
             preview = demo.snapshot();
