@@ -22,8 +22,8 @@ import nangorblast.ui.DracoPracticeHint;
 final class GardenHud {
     static final int WIDTH = 1120;
     static final int HEIGHT = 720;
-    private static final ColorRGBA INK = new ColorRGBA(0.045f, 0.095f, 0.105f, 0.97f);
-    private static final ColorRGBA BORDER = new ColorRGBA(0.16f, 0.33f, 0.29f, 1);
+    private static final ColorRGBA INK = new ColorRGBA(0.031f, 0.074f, 0.052f, 0.96f);
+    private static final ColorRGBA BORDER = new ColorRGBA(0.20f, 0.29f, 0.16f, 1);
     private static final ColorRGBA TEXT = new ColorRGBA(0.94f, 0.97f, 0.87f, 1);
     private static final ColorRGBA MUTED = new ColorRGBA(0.70f, 0.81f, 0.76f, 1);
     private static final ColorRGBA MINT = new ColorRGBA(0.65f, 0.94f, 0.64f, 1);
@@ -100,35 +100,36 @@ final class GardenHud {
         if (!redraw(status)) {
             return;
         }
-        panel(22, 629, 1076, 72);
-        text("NANGOR BLAST", 43, 680, 14, MINT, 3);
-        text(areaTitle(), 42, 657, 21, TEXT, 3);
-        stat("WAKTU", String.format("%02d:%02d", frame.seconds() / 60, frame.seconds() % 60), 299);
-        stat("SKOR", Integer.toString(frame.score()), 445);
-        stat("MUSUH", Integer.toString(frame.enemiesLeft()), 586);
+        panel(22, 641, 307, 60);
+        stat("WAKTU", String.format("%02d:%02d", frame.seconds() / 60, frame.seconds() % 60), 38);
+        stat("SKOR", Integer.toString(frame.score()), 145);
+        stat("MUSUH", Integer.toString(frame.enemiesLeft()), 246);
+        panel(797, 641, 301, 60);
         if (frame.boss() == null) {
-            text(frame.exitUnlocked() ? "Pintu keluar terbuka" : "Kalahkan musuh tersisa", 797, 667, 20, MINT, 3);
+            text(frame.exitUnlocked() ? "Pintu keluar terbuka" : "Kalahkan musuh tersisa", 813, 682, 20, MINT, 3);
         } else {
             var boss = frame.boss();
-            text("DRACO   FASE " + boss.phase(), 797, 681, 14, boss.vulnerable() ? GOLD : TEXT, 3);
-            rect(797, 641, 184, 12, BORDER, 2);
-            rect(797, 641, 184f * boss.health() / boss.maxHealth(), 12, boss.vulnerable() ? GOLD : MINT, 3);
-            text(boss.health() + "/" + boss.maxHealth(), 997, 657, 17, TEXT, 3);
+            text("DRACO   FASE " + boss.phase(), 813, 687, 14, boss.vulnerable() ? GOLD : TEXT, 3);
+            rect(813, 653, 208, 10, BORDER, 2);
+            rect(813, 653, 208f * boss.health() / boss.maxHealth(), 10, boss.vulnerable() ? GOLD : MINT, 3);
+            text(boss.health() + "/" + boss.maxHealth(), 1034, 668, 17, TEXT, 3);
         }
-        panel(22, 20, 1076, 69);
         for (int i = 0; i < frame.players().size(); i++) {
             var player = frame.players().get(i);
-            float x = 43 + i * 352;
+            float x = 22 + i * 326;
+            panel(x, 20, 312, 58);
             text("P" + (i + 1) + "   NYAWA " + player.lives()
-                    + (player.invulnerable() ? "   KEBAL" : ""), x, 73, 15, MINT, 3);
+                    + (player.invulnerable() ? "   KEBAL" : ""), x + 16, 66, 15, MINT, 3);
             text(player.selectedBomb() + " " + player.activeBombs() + "/" + player.bombCapacity()
                     + "   Jarak " + player.blastRange() + (player.remoteUnlocked() ? "   Remote aktif" : ""),
-                    x, 50, 19, TEXT, 3);
+                    x + 16, 46, 17, TEXT, 3);
         }
-        text("Esc Jeda / Lanjut", 913, 60, 16, MUTED, 3);
-        text("R Ulang   M Menu", 913, 39, 16, MUTED, 3);
+        panel(907, 20, 191, 58);
+        text("Esc Jeda / Lanjut", 923, 66, 16, MUTED, 3);
+        text("R Ulang   M Menu", 923, 46, 16, MUTED, 3);
         if (mode == PlayMode.DRACO_PRACTICE) {
-            text(DracoPracticeHint.text(frame.boss()), 395, 58, 18, GOLD, 3);
+            panel(350, 20, 414, 58);
+            text(DracoPracticeHint.text(frame.boss()), 366, 58, 18, GOLD, 3);
         }
         if (frame.state() != GameState.PLAYING) {
             panel(355, 230, 410, 263);
@@ -176,8 +177,8 @@ final class GardenHud {
     }
 
     private void stat(String label, String value, float x) {
-        text(label, x, 681, 14, MUTED, 3);
-        text(value, x, 659, 24, TEXT, 3);
+        text(label, x, 687, 13, MUTED, 3);
+        text(value, x, 670, 23, TEXT, 3);
     }
 
     private void panel(float x, float y, float width, float height) {

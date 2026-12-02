@@ -65,9 +65,9 @@ final class GardenScene {
         board.attachChild(terrain);
         board.attachChild(actors);
         exit.attachChild(model("exit-arch"));
-        board.addLight(new AmbientLight(new ColorRGBA(0.35f, 0.43f, 0.44f, 1)));
+        board.addLight(new AmbientLight(new ColorRGBA(0.36f, 0.44f, 0.42f, 1)));
         var sun = new DirectionalLight(new Vector3f(-0.57f, -0.75f, -0.36f).normalizeLocal(),
-                new ColorRGBA(0.84f, 0.78f, 0.61f, 1));
+                new ColorRGBA(0.94f, 0.83f, 0.65f, 1));
         board.addLight(sun);
         board.addLight(new DirectionalLight(new Vector3f(0.40f, -0.36f, 0.71f).normalizeLocal(),
                 new ColorRGBA(0.13f, 0.27f, 0.24f, 1)));
@@ -184,6 +184,7 @@ final class GardenScene {
         actors.detachAllChildren();
         blocks.clear();
         sprites.clear();
+        terrain.attachChild(GardenSurroundings.create(assets, width, height));
         float centerX = (width - 1) * 0.5f;
         float centerZ = (height - 1) * 0.5f;
         var platform = new Geometry("Arena base", new Box(width / 2f + 0.12f, 0.18f, height / 2f + 0.12f));
@@ -207,12 +208,13 @@ final class GardenScene {
             return;
         }
         float aspect = (float) camera.getWidth() / Math.max(1, camera.getHeight());
-        float halfHeight = Math.max(height * 0.57f, width * 0.64f / aspect);
+        float halfHeight = Math.max(height * 0.48f, width * 0.59f / aspect);
         float centerX = (width - 1) * 0.5f;
         float centerZ = (height - 1) * 0.5f;
         camera.setParallelProjection(true);
         camera.setFrustum(0.1f, 80, -halfHeight * aspect, halfHeight * aspect, halfHeight, -halfHeight);
-        camera.setLocation(new Vector3f(centerX, 14.3f, centerZ + 10.9f));
+        // Arah kamera sejajar kolom agar gerak kiri dan kanan tetap horizontal.
+        camera.setLocation(new Vector3f(centerX, 13.6f, centerZ + 15.3f));
         camera.lookAt(new Vector3f(centerX, 0, centerZ), Vector3f.UNIT_Y);
     }
 

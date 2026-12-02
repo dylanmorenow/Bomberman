@@ -61,7 +61,8 @@ public final class GardenGame extends SimpleApplication {
         var game = new GardenGame(factory, mode);
         var settings = new AppSettings(true);
         settings.setTitle("Nangor Blast | Green Garden");
-        settings.setResolution(1280, 820);
+        settings.setResolution(1280, 720);
+        settings.setSamples(4);
         settings.setVSync(true);
         settings.setFrameRate(60);
         settings.setAudioRenderer(null);
