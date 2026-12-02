@@ -7,17 +7,31 @@ import org.slf4j.LoggerFactory;
 import nangorblast.core.GameEngine;
 import nangorblast.core.GreenGardenSessionFactory;
 import nangorblast.ui.CliGame;
+import nangorblast.ui.garden.GardenGame;
 
 public final class Main {
     private Main() { }
 
     public static void main(String[] args) {
-        if (args.length != 0 && (args.length != 2 || !args[0].equals("--map") || args[1].isBlank())) {
-            System.err.println("Penggunaan: nangor-blast [--map FILE]");
+        String mapPath = null;
+        boolean gui = false;
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].equals("--gui") && !gui) {
+                gui = true;
+            } else if (args[i].equals("--map") && mapPath == null && i + 1 < args.length
+                    && !args[i + 1].isBlank() && !args[i + 1].startsWith("--")) {
+                mapPath = args[++i];
+            } else {
+                System.err.println("Penggunaan: nangor-blast [--gui] [--map FILE]");
+                return;
+            }
+        }
+        var sessionFactory = new GreenGardenSessionFactory(mapPath);
+        if (gui) {
+            GardenGame.launch(sessionFactory);
             return;
         }
-        String mapPath = args.length == 0 ? null : args[1];
-        try (var engine = new GameEngine(new GreenGardenSessionFactory(mapPath))) {
+        try (var engine = new GameEngine(sessionFactory)) {
             CliGame.run(engine);
         } catch (IOException terminalFailure) {
             LoggerFactory.getLogger(Main.class).error("Terminal tidak dapat dibuka", terminalFailure);
