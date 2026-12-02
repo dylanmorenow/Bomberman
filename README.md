@@ -39,7 +39,8 @@ build\install\nangor-blast\bin\nangor-blast.bat
 
 Log program tersimpan di `logs/game.log`.
 
-Jalankan dari terminal interaktif minimal 48 × 20. Pilih **1** untuk mulai,
+Jalankan dari terminal interaktif. Ukuran 66 × 20 menampilkan semua petunjuk.
+Pilih **1** untuk mulai,
 **2** untuk petunjuk, atau **3** untuk keluar. Gunakan `--map FILE` untuk
 menguji layout Green Garden lain. Map dimuat dan divalidasi ketika memilih Start Game.
 

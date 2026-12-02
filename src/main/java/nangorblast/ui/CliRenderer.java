@@ -108,8 +108,9 @@ final class CliRenderer implements Renderer {
 
     private TextGraphics begin() {
         screen.doResizeIfNecessary();
-        screen.clear();
-        return screen.newTextGraphics();
+        TextGraphics canvas = screen.newTextGraphics();
+        // Bersihkan buffer belakang; refresh cukup mengirim tile yang berubah.
+        return canvas.fill(' ');
     }
 
     static void drawTile(TextGraphics canvas, Position tile, char symbol) {

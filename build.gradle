@@ -16,8 +16,9 @@ repositories {
 }
 
 dependencies {
-    // Tampilan terminal real-time (baca tombol tanpa Enter)
-    implementation 'com.googlecode.lanterna:lanterna:3.1.3'
+    // Versi ini menyediakan driver Win32. JNA dibutuhkan hanya saat driver itu dipakai.
+    implementation 'com.googlecode.lanterna:lanterna:3.2.0-alpha1'
+    runtimeOnly 'net.java.dev.jna:jna-platform:5.19.1'
 
     // Renderer 3D opsional. CLI tetap menjadi mode default.
     def jmeVersion = '3.9.0-stable'
@@ -38,6 +39,7 @@ dependencies {
 
 application {
     mainClass = 'nangorblast.Main'
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
 }
 
 tasks.withType(JavaCompile).configureEach {
