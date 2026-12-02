@@ -1,5 +1,8 @@
 # Progres implementasi Dylan
 
+Catatan historis dari sebelum integrasi gameplay. Lihat [buklet Milestone 2](Buklet-Nangor-Blast.pdf)
+untuk alur pengguna dan struktur kelas setelah integrasi.
+
 Seluruh PR kode dibuat bertingkat dan belum di-merge. PR kontrak #4 tetap
 merupakan usulan, bukan persetujuan kelompok. Implementasi di bawah memakai
 interface bersama yang ada; penambahan API pada interface menunggu kesepakatan.

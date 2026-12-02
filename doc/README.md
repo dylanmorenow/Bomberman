@@ -1,17 +1,21 @@
 # doc
 
-Berisi dokumen tugas besar dalam format PDF.
+## Milestone 2
 
-- Milestone 1: pembagian tugas, class diagram
-- Milestone 2: buklet, log activity
+- [Buklet Nangor Blast](Buklet-Nangor-Blast.pdf) berisi panduan bermain, pembagian
+  tugas, diagram kelas akhir, pola desain, dan proses pengembangan. Format A5, 8 halaman.
+- [Log Aktivitas Kelompok M](Log-Activity-Kelompok-M.pdf) menggabungkan progres
+  empat anggota dengan bukti commit. Kegiatan di luar Git dapat dilengkapi
+  berdasarkan catatan anggota.
 
-Dokumen kerja untuk review sebelum implementasi:
+## Arsip Milestone 1
 
-- [Usulan kontrak integrasi Dylan](kontrak-integrasi-dylan.md): kebutuhan API,
-  batas tanggung jawab, alur data, dan checklist persetujuan kelompok.
-  Statusnya masih usulan; belum mengubah kontrak pada kode Java.
+- [Pembagian tugas](IF2010_M_Milestone1.pdf)
+- [Class diagram awal](Class%20Diagram.pdf)
 
-- [Paket aset Green Garden](../art/green-garden/README.md): tujuh aset awal,
-  preview arena, metadata untuk renderer, dan batas integrasi GUI.
-- [Progres implementasi Dylan](progres-dylan.md): perilaku yang sudah diuji,
-  cara integrasi modul, dan batas implementasi pada PR bertingkat.
+## Catatan pengembangan
+
+- [Usulan kontrak integrasi](kontrak-integrasi-dylan.md) merekam rancangan API sebelum implementasi akhir.
+- [Progres awal Dylan](progres-dylan.md) merekam pengujian engine dan input sebelum integrasi.
+- [Aset Green Garden](../art/green-garden/README.md) berisi pratinjau dua dimensi.
+- [Paket aset Green Garden 3D](../art/green-garden/3d/README.md) berisi model GLB, sumber, dan prosedur pemeriksaan model.
