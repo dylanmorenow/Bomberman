@@ -37,13 +37,23 @@ public final class LanternaKeySource implements KeySource {
         if (stroke.isCtrlDown() || stroke.isAltDown()) {
             return Optional.empty();
         }
-        if (stroke.getKeyType() == KeyType.Escape) {
-            return Optional.of(InputKey.ESCAPE);
+        return Optional.ofNullable(switch (stroke.getKeyType()) {
+            case Escape -> InputKey.ESCAPE;
+            case ArrowUp -> InputKey.UP;
+            case ArrowDown -> InputKey.DOWN;
+            case ArrowLeft -> InputKey.LEFT;
+            case ArrowRight -> InputKey.RIGHT;
+            case Enter -> InputKey.ENTER;
+            case Character -> characterKey(stroke.getCharacter());
+            default -> null;
+        });
+    }
+
+    private static InputKey characterKey(Character character) {
+        if (character == null) {
+            return null;
         }
-        if (stroke.getKeyType() != KeyType.Character || stroke.getCharacter() == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(switch (Character.toLowerCase(stroke.getCharacter())) {
+        return switch (Character.toLowerCase(character)) {
             case 'w' -> InputKey.W;
             case 'a' -> InputKey.A;
             case 's' -> InputKey.S;
@@ -52,10 +62,14 @@ public final class LanternaKeySource implements KeySource {
             case '1' -> InputKey.ONE;
             case '2' -> InputKey.TWO;
             case '3' -> InputKey.THREE;
+            case '7' -> InputKey.SEVEN;
+            case '8' -> InputKey.EIGHT;
+            case '9' -> InputKey.NINE;
+            case '0' -> InputKey.ZERO;
             case 'q' -> InputKey.Q;
             case 'r' -> InputKey.R;
             case 'm' -> InputKey.M;
             default -> null;
-        });
+        };
     }
 }

@@ -16,16 +16,16 @@ import nangorblast.model.GameState;
 public final class CliGame {
     private CliGame() { }
 
-    public static void run(GameEngine engine) throws IOException, InterruptedException {
+    public static void run(GameEngine engine, boolean coop) throws IOException, InterruptedException {
         try (var screen = new DefaultTerminalFactory().setForceTextTerminal(true).createScreen()) {
             screen.startScreen();
-            run(engine, screen);
+            run(engine, screen, coop);
         }
     }
 
-    static void run(GameEngine engine, Screen screen) throws IOException, InterruptedException {
+    static void run(GameEngine engine, Screen screen, boolean coop) throws IOException, InterruptedException {
         screen.setCursorPosition(null);
-        var view = new CliRenderer(screen);
+        var view = new CliRenderer(screen, coop);
         var notice = "";
         boolean help = false;
         try (var input = new InputHandler(new LanternaKeySource(screen), engine, PlayerCommands.bindings())) {

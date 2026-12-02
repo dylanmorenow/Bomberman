@@ -20,6 +20,7 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Box;
+import com.jme3.scene.shape.Torus;
 import com.jme3.scene.plugins.gltf.GlbLoader;
 import com.jme3.shadow.DirectionalLightShadowRenderer;
 import com.jme3.shadow.EdgeFilteringMode;
@@ -44,7 +45,7 @@ final class GardenScene {
     private final Node terrain = new Node("Terrain");
     private final Node actors = new Node("Actors");
     private final AssetManager assets;
-    private final Map<String, Spatial> models = new HashMap<>();
+    private final Map<String, Node> models = new HashMap<>();
     private final Map<Position, Spatial> blocks = new HashMap<>();
     private final Map<ActorKey, Spatial> sprites = new HashMap<>();
     private final Node exit = new Node("Exit");
@@ -111,7 +112,7 @@ final class GardenScene {
                 continue;
             }
             Spatial visual = sprites.computeIfAbsent(key,
-                    ignored -> place(actors, MODELS.get(symbol), sprite.position()));
+                    ignored -> actor(symbol, sprite.position()));
             updateSprite(visual, sprite, frame, tpf);
         }
         sprites.entrySet().removeIf(entry -> {
@@ -121,6 +122,20 @@ final class GardenScene {
             entry.getValue().removeFromParent();
             return true;
         });
+    }
+
+    private Spatial actor(char symbol, Position tile) {
+        Node visual = place(actors, MODELS.get(symbol), tile);
+        if (symbol == '2') {
+            var marker = new Geometry("Player 2 marker", new Torus(28, 8, 0.018f, 0.31f));
+            var material = new Material(assets, "Common/MatDefs/Misc/Unshaded.j3md");
+            material.setColor("Color", new ColorRGBA(0.39f, 0.84f, 1f, 1f));
+            marker.setMaterial(material);
+            marker.rotate(FastMath.HALF_PI, 0, 0);
+            marker.setShadowMode(RenderQueue.ShadowMode.Off);
+            visual.attachChild(marker);
+        }
+        return visual;
     }
 
     private void updateSprite(Spatial visual, GameSnapshot.Sprite sprite, GameSnapshot frame, float tpf) {
@@ -201,7 +216,7 @@ final class GardenScene {
         camera.lookAt(new Vector3f(centerX, 0, centerZ), Vector3f.UNIT_Y);
     }
 
-    private Spatial place(Node parent, String asset, Position tile) {
+    private Node place(Node parent, String asset, Position tile) {
         var visual = model(asset);
         if (asset.endsWith("-tile") || asset.startsWith("powerup-")) {
             visual.setShadowMode(RenderQueue.ShadowMode.Off);
@@ -211,11 +226,11 @@ final class GardenScene {
         return visual;
     }
 
-    private Spatial model(String name) {
-        return models.computeIfAbsent(name, this::load).clone();
+    private Node model(String name) {
+        return models.computeIfAbsent(name, this::load).clone(false);
     }
 
-    private Spatial load(String name) {
+    private Node load(String name) {
         Spatial asset = assets.loadModel(ASSETS + name + ".glb");
         asset.updateGeometricState();
         // GLB memakai satu unit per tile. Pusatkan bidang XZ, angkat dasar mesh ke lantai.
