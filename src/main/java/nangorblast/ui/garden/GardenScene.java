@@ -3,6 +3,7 @@ package nangorblast.ui.garden;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.bounding.BoundingBox;
@@ -41,6 +42,7 @@ final class GardenScene {
             Map.entry('!', "warning-tile"), Map.entry('*', "explosion-tile"),
             Map.entry('^', "explosion-tile"), Map.entry('~', "gust-tile"));
     static final String ASSETS = "assets/green-garden/3d/";
+    private static final Set<String> FOOT_ANCHORED_MODELS = Set.of("draco", "enemy-patrol", "enemy-chase");
     private final Node board = new Node("Green Garden");
     private final Node terrain = new Node("Terrain");
     private final Node actors = new Node("Actors");
@@ -234,11 +236,13 @@ final class GardenScene {
 
     private Node load(String name) {
         Spatial asset = assets.loadModel(ASSETS + name + ".glb");
-        asset.updateGeometricState();
-        // GLB memakai satu unit per tile. Pusatkan bidang XZ, angkat dasar mesh ke lantai.
-        var bounds = (BoundingBox) asset.getWorldBound();
-        Vector3f center = bounds.getCenter();
-        asset.move(-center.x, bounds.getYExtent() - center.y, -center.z);
+        // Pivot kaki menjaga posisi tile saat sayap atau ekor ikut berputar.
+        if (!FOOT_ANCHORED_MODELS.contains(name)) {
+            asset.updateGeometricState();
+            var bounds = (BoundingBox) asset.getWorldBound();
+            Vector3f center = bounds.getCenter();
+            asset.move(-center.x, bounds.getYExtent() - center.y, -center.z);
+        }
         var pivot = new Node(name);
         pivot.attachChild(asset);
         return pivot;

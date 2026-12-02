@@ -102,30 +102,30 @@
     },
     "enemy-patrol": {
       "file": "enemy-patrol.glb",
-      "triangles": 12112,
-      "embeddedImages": 0,
-      "width": 0.64,
-      "depth": 0.647,
-      "height": 0.5809,
-      "source": "Blender"
+      "triangles": 19976,
+      "embeddedImages": 3,
+      "width": 0.65,
+      "depth": 0.7356,
+      "height": 0.4726,
+      "source": "Tripo H2.5 + Blender"
     },
     "enemy-chase": {
       "file": "enemy-chase.glb",
-      "triangles": 11160,
-      "embeddedImages": 0,
-      "width": 0.64,
-      "depth": 0.647,
-      "height": 0.5433,
-      "source": "Blender"
+      "triangles": 20000,
+      "embeddedImages": 3,
+      "width": 0.65,
+      "depth": 0.8448,
+      "height": 0.4543,
+      "source": "Tripo H2.5 + Blender"
     },
     "draco": {
       "file": "draco.glb",
-      "triangles": 12740,
-      "embeddedImages": 0,
-      "width": 1.2084,
-      "depth": 1.266,
-      "height": 1.11,
-      "source": "Blender"
+      "triangles": 19996,
+      "embeddedImages": 3,
+      "width": 1.3,
+      "depth": 0.6768,
+      "height": 1.02,
+      "source": "Tripo H2.5 + Blender"
     },
     "normal-bomb": {
       "file": "normal-bomb.glb",
