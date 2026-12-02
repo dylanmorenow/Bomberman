@@ -32,7 +32,7 @@ public final class InputHandler implements AutoCloseable {
     private String failureMessage;
     private boolean closed;
 
-    /** Binding aksi player disediakan saat API gameplay produksi sudah tersedia. */
+    /** UI memasok sumber tombol dan pemetaan aksi yang berlaku. */
     public InputHandler(KeySource source, GameEngine engine, Map<InputKey, Command> bindings) {
         this.source = Objects.requireNonNull(source);
         this.engine = Objects.requireNonNull(engine);

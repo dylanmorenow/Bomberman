@@ -14,7 +14,7 @@ Permainan Bomberman berbasis CLI yang dibuat dengan Java untuk Tugas Besar IF201
 ## Kebutuhan
 
 - **JDK 21 sampai 26** (cek dengan `java -version`)
-- **make** (Mac/Linux sudah ada; Windows lewat Git Bash atau WSL)
+- **make** jika memakai Makefile (di Windows bisa memakai Git Bash atau WSL)
 - Koneksi internet saat build pertama, untuk mengunduh Gradle dan library
 
 Gradle tidak perlu di-install karena repo ini memakai Gradle Wrapper (`gradlew`).
@@ -38,6 +38,23 @@ build\install\nangor-blast\bin\nangor-blast.bat
 ```
 
 Log program tersimpan di `logs/game.log`.
+
+Jalankan dari terminal interaktif minimal 48 × 20. Pilih **1** untuk mulai,
+**2** untuk petunjuk, atau **3** untuk keluar. Gunakan `--map FILE` untuk
+menguji layout Green Garden lain. Map dimuat dan divalidasi ketika memilih Start Game.
+
+| Tombol | Aksi |
+| --- | --- |
+| W, A, S, D | Bergerak |
+| Spasi | Pasang bom yang dipilih |
+| 1, 2, 3 | Pilih Normal, Pumped, atau Remote |
+| Q | Ledakkan semua Remote Bomb milik pemain |
+| Esc | Jeda atau lanjutkan permainan |
+| R, M | Ulangi sesi atau kembali ke menu |
+
+Ambil `r` untuk membuka Remote Bomb. Pumped Bomb menghancurkan Reinforced Block
+(`R`) dan memberi dua damage ke Draco selama fase rentan setelah Fire Breath atau
+Swoop. Pintu keluar terbuka setelah kelima Normal Enemy dan Draco dikalahkan.
 
 ## Struktur folder
 
@@ -71,24 +88,24 @@ Package di `src/main/java/nangorblast`:
 
 | Kode | Fitur | PIC | Status |
 | --- | --- | --- | --- |
-| F00 | Inisialisasi Permainan & Restart | Dylan | Fondasi sesi tersedia; integrasi modul belum |
-| F00.3 | Validasi Map | Tepan | Belum |
-| F01 | Player | Dhean | Belum |
-| F02 | Bomb (Normal, Pumped, Remote) | Dhean | Belum |
-| F03 | Explosion | Dhean | Belum |
-| F04 | Block (Indestructible, Destructible, Reinforced) | Tepan | Belum |
-| F05 | Enemy (Patrol, Chase) & Boss Draco | Daghif | Belum |
-| F06 | Power-Up | Tepan | Belum |
-| F07 | Map Green Garden | Tepan | Belum |
-| F08 | Score | Tepan | Belum |
-| F09 | Game Flow (menu, state, game process, game over, pause) | Dylan | Engine dan input tersedia; menu dan render belum |
-| B01 | GUI | Dylan | Belum |
-| B02 | Bomb Kick | Dhean | Belum |
+| F00 | Inisialisasi Permainan & Restart | Dylan | Sesi baru memuat ulang map, entitas, timer dan skor |
+| F00.3 | Validasi Map | Tepan | Ukuran, jumlah spawn, penempatan dan akses melalui block yang bisa dihancurkan |
+| F01 | Player | Dhean | Gerak, collision, damage, respawn dan invulnerability |
+| F02 | Bomb (Normal, Pumped, Remote) | Dhean | Tiga tipe bom, fuse, kapasitas dan detonate |
+| F03 | Explosion | Dhean | Area silang, damage, durasi 0,5 detik dan ledakan berantai |
+| F04 | Block (Indestructible, Destructible, Reinforced) | Tepan | Tiga block dengan aturan ledakan berbeda |
+| F05 | Enemy (Patrol, Chase) & Boss Draco | Daghif | Lima Normal Enemy dan dua fase Draco |
+| F06 | Power-Up | Tepan | Lima tipe, drop 30% dan Remote Detonator yang dijamin tersedia |
+| F07 | Map Green Garden | Tepan | Layout 14 × 10 sesuai spesifikasi |
+| F08 | Score | Tepan | Skor kill, bonus kemenangan sekali, dan skor akhir |
+| F09 | Game Flow (menu, state, game process, game over, pause) | Dylan | CLI Lanterna dan worker simulasi |
+| B01 | GUI | Dylan | Model 3D tersedia |
+| B02 | Bomb Kick | Dhean | Bergerak ke arah bom untuk menendangnya |
 | B03 | Map Maker | Tepan | Belum |
 | B04 | Local Multiplayer | Dylan, Dhean | Belum |
-| B05 | Design Pattern | Semua | Belum |
+| B05 | Design Pattern | Semua | Command, Strategy, Factory, dan Observer |
 | BXX | Kreativitas | Daghif | Belum |
 
-Rincian bagian Dylan, pengujian, dan dependensi integrasi tercatat pada
-[progres implementasi](doc/progres-dylan.md). Entry point masih menampilkan pesan
-awal; status fondasi di atas belum berarti game dapat dimainkan secara lengkap.
+Simulasi berjalan pada satu worker. Input keyboard mengantre Command dan renderer
+membaca snapshot yang diambil setelah simulasi melepas lock dunia. Dokumentasi
+perencanaan dan aset ada di [folder doc](doc/README.md).
