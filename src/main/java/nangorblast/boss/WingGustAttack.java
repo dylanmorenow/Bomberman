@@ -20,7 +20,8 @@ public final class WingGustAttack extends AbstractAttackPattern {
 
     @Override
     public boolean canUse(Boss self, GameWorld world) {
-        return findNearestPlayer(self, world).isPresent() && !targetTiles(self, world).isEmpty();
+        Set<Position> area = targetTiles(self, world);
+        return world.players().stream().anyMatch(player -> player.isAlive() && area.contains(player.getPosition()));
     }
 
     @Override

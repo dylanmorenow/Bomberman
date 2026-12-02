@@ -127,6 +127,8 @@ class DracoAttackPatternsTest {
         world.addEnemy(draco);
 
         WingGustAttack gust = new WingGustAttack();
+        assertFalse(gust.canUse(draco, world));
+        player.setPosition(new Position(6, 6));
         assertTrue(gust.canUse(draco, world));
         assertFalse(gust.makesVulnerable());
         assertEquals(1.0, gust.durationSeconds(1));
@@ -137,6 +139,8 @@ class DracoAttackPatternsTest {
         assertFalse(f1.contains(new Position(5, 5)));
 
         enterPhaseTwo(draco, world, player);
+        player.setPosition(new Position(7, 7));
+        assertTrue(gust.canUse(draco, world));
         Set<Position> f2 = gust.targetTiles(draco, world);
         assertEquals(24, f2.size());
 
