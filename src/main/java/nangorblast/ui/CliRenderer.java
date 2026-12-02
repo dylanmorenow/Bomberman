@@ -101,7 +101,7 @@ final class CliRenderer implements Renderer {
         return screen.newTextGraphics();
     }
 
-    private static void drawTile(TextGraphics canvas, Position tile, char symbol) {
+    static void drawTile(TextGraphics canvas, Position tile, char symbol) {
         var color = switch (symbol) {
             case 'P' -> TextColor.ANSI.CYAN_BRIGHT;
             case '2' -> TextColor.ANSI.MAGENTA_BRIGHT;
@@ -116,7 +116,7 @@ final class CliRenderer implements Renderer {
         write(canvas, 2 + tile.x() * 2, 3 + tile.y(), String.valueOf(symbol), color);
     }
 
-    private static void write(TextGraphics canvas, int x, int y, String text, TextColor color) {
+    static void write(TextGraphics canvas, int x, int y, String text, TextColor color) {
         var size = canvas.getSize();
         if (y < size.getRows() && x < size.getColumns() && !text.isEmpty()) {
             canvas.setForegroundColor(color).putString(x, y,

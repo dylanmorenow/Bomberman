@@ -14,6 +14,8 @@ import nangorblast.boss.Boss;
 import nangorblast.model.Direction;
 import nangorblast.model.Position;
 import nangorblast.player.Player;
+import nangorblast.powerup.PowerUp;
+import nangorblast.powerup.PowerUpType;
 
 public final class GreenGardenSessionFactory implements SessionFactory {
     private final EntityFactory entities = new EntityFactory();
@@ -36,13 +38,14 @@ public final class GreenGardenSessionFactory implements SessionFactory {
         try {
             GameMap map = mapPath == null ? loader.loadDefault() : loader.load(mapPath);
             validator.validate(map);
-            var remote = PowerUpSpawner.guaranteedRemote(map)
-                    .orElseThrow(() -> new InvalidMapException("Tidak ada lantai untuk Remote Detonator"));
             PowerUpSpawner.assignCrateDrops(map, RandomGenerator.getDefault());
             Player first = new Player(1, map.playerSpawn());
             var players = coop ? List.of(first, new Player(2, secondSpawn(map))) : List.of(first);
             var session = new GreenGardenSession(map, entities, players);
-            session.world().addPowerUp(remote);
+            map.placedPowerUps().forEach((tile, type) -> session.world().addPowerUp(new PowerUp(tile, type)));
+            if (!map.placedPowerUps().containsValue(PowerUpType.REMOTE_DETONATOR)) {
+                PowerUpSpawner.guaranteedRemote(map).ifPresent(session.world()::addPowerUp);
+            }
             return session;
         } catch (InvalidMapException failure) {
             throw new GameInitializationException(failure.getMessage(), failure);
