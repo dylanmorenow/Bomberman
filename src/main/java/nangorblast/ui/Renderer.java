@@ -1,12 +1,12 @@
 package nangorblast.ui;
 
-import nangorblast.model.GameWorld;
+import java.io.IOException;
+
+import nangorblast.core.GameSnapshot;
 
 /**
  * View pada MVC. Logika game tidak tahu cara menggambar.
- * Implementasi: CliRenderer (Lanterna) dan SwingRenderer (bonus B01 GUI).
  */
 public interface Renderer {
-    void render(GameWorld world);
-    void close();
+    void render(GameSnapshot frame) throws IOException;
 }

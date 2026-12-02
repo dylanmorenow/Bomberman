@@ -1,15 +1,29 @@
 package nangorblast;
 
-/**
- * Titik masuk program Nangor Blast.
- * Sementara hanya menampilkan pesan; menu utama (F09.1) dan GameEngine menyusul di Milestone 2.
- */
-public class Main {
+import java.io.IOException;
+
+import org.slf4j.LoggerFactory;
+
+import nangorblast.core.GameEngine;
+import nangorblast.core.GreenGardenSessionFactory;
+import nangorblast.ui.CliGame;
+
+public final class Main {
+    private Main() { }
+
     public static void main(String[] args) {
-        System.out.println("==============================");
-        System.out.println("        NANGOR BLAST");
-        System.out.println("   Map A: Green Garden");
-        System.out.println("==============================");
-        System.out.println("Program berhasil dijalankan. Game sedang dikembangkan.");
+        if (args.length != 0 && (args.length != 2 || !args[0].equals("--map") || args[1].isBlank())) {
+            System.err.println("Penggunaan: nangor-blast [--map FILE]");
+            return;
+        }
+        String mapPath = args.length == 0 ? null : args[1];
+        try (var engine = new GameEngine(new GreenGardenSessionFactory(mapPath))) {
+            CliGame.run(engine);
+        } catch (IOException terminalFailure) {
+            LoggerFactory.getLogger(Main.class).error("Terminal tidak dapat dibuka", terminalFailure);
+            System.err.println("Terminal tidak dapat dibuka. Jalankan dari terminal interaktif.");
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
