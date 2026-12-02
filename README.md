@@ -63,6 +63,12 @@ yang sama. Mode ini membutuhkan desktop dengan dukungan OpenGL.
 build\install\nangor-blast\bin\nangor-blast.bat --gui
 ```
 
+Tambahkan `--coop` untuk dua pemain di satu keyboard, di CLI atau GUI. P2 memakai
+panah untuk gerak, Enter untuk memasang bom, 7/8/9 untuk memilih jenis, dan 0
+untuk detonasi. Nyawa, kapasitas, dan power-up berlaku per pemain. Tim berbagi
+skor dan waktu. Setelah Draco kalah, satu pemain yang masih hidup harus mencapai
+pintu keluar. Ledakan bisa mengenai kedua pemain.
+
 ## Struktur folder
 
 ```
@@ -109,7 +115,7 @@ Package di `src/main/java/nangorblast`:
 | B01 | GUI | Dylan | Arena 3D jMonkeyEngine, model GLB dan HUD |
 | B02 | Bomb Kick | Dhean | Bergerak ke arah bom untuk menendangnya |
 | B03 | Map Maker | Tepan | Belum |
-| B04 | Local Multiplayer | Dylan, Dhean | Belum |
+| B04 | Local Multiplayer | Dylan, Dhean | Co-op dua pemain di CLI dan GUI |
 | B05 | Design Pattern | Semua | Command, Strategy, Factory, dan Observer |
 | BXX | Kreativitas | Daghif | Belum |
 

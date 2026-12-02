@@ -30,15 +30,17 @@ final class GardenHud {
     private final Node layer = new Node("HUD");
     private final AssetManager assets;
     private final BitmapFont font;
+    private final boolean coop;
     private final List<Button> buttons = new ArrayList<>();
     private float offsetX;
     private float offsetY;
     private float scale = 1;
     private Object previous;
 
-    GardenHud(AssetManager assets, Node parent) {
+    GardenHud(AssetManager assets, Node parent, boolean coop) {
         this.assets = assets;
         this.font = assets.loadFont("Interface/Fonts/Default.fnt");
+        this.coop = coop;
         parent.attachChild(layer);
     }
 
@@ -55,16 +57,22 @@ final class GardenHud {
             return;
         }
         panel(30, 134, 390, help ? 482 : 412);
-        text("GREEN GARDEN", 57, help ? 586 : 515, 18, MINT, 3);
+        text(coop ? "GREEN GARDEN  /  CO-OP" : "GREEN GARDEN", 57, help ? 586 : 515, 18, MINT, 3);
         text(help ? "How to Play" : "Nangor Blast", 55, help ? 548 : 476, 46, TEXT, 3);
         if (help) {
-            text("Kalahkan lima musuh dan Draco.", 57, 476, 19, TEXT, 3);
-            text("Capai pintu keluar dalam 300 detik.", 57, 446, 19, TEXT, 3);
+            text(coop ? "Kalahkan Draco bersama-sama." : "Kalahkan lima musuh dan Draco.", 57, 476, 19, TEXT, 3);
+            text(coop ? "Satu pemain hidup mencapai pintu keluar." : "Capai pintu keluar dalam 300 detik.",
+                    57, 446, 18, TEXT, 3);
             text("WASD   Gerak      Spasi   Pasang bom", 57, 396, 18, MUTED, 3);
             text("1 / 2 / 3   Pilih bom      Q   Detonasi", 57, 366, 18, MUTED, 3);
             text("Esc   Jeda      R   Ulang      M   Menu", 57, 336, 18, MUTED, 3);
-            text("Pumped menghancurkan batu R.", 57, 286, 18, GOLD, 3);
-            text("Draco rentan setelah Fire Breath / Swoop.", 57, 256, 16, GOLD, 3);
+            if (coop) {
+                text("P2   Panah gerak      Enter pasang bom", 57, 286, 18, MINT, 3);
+                text("7 / 8 / 9   Pilih bom      0   Detonasi", 57, 256, 18, MINT, 3);
+            } else {
+                text("Pumped menghancurkan batu R.", 57, 286, 18, GOLD, 3);
+                text("Draco rentan setelah Fire Breath / Swoop.", 57, 256, 16, GOLD, 3);
+            }
             button(57, 161, 336, 48, "[Esc] Kembali", "back", false);
         } else {
             text("Kalahkan Draco. Temukan jalan keluar.", 57, 414, 17, MUTED, 3);
@@ -85,7 +93,7 @@ final class GardenHud {
         }
         panel(22, 629, 1076, 72);
         text("NANGOR BLAST", 43, 680, 14, MINT, 3);
-        text("Green Garden", 42, 660, 25, TEXT, 3);
+        text(coop ? "Green Garden Co-op" : "Green Garden", 42, 660, 25, TEXT, 3);
         stat("WAKTU", String.format("%02d:%02d", frame.seconds() / 60, frame.seconds() % 60), 299);
         stat("SKOR", Integer.toString(frame.score()), 445);
         stat("MUSUH", Integer.toString(frame.enemiesLeft()), 586);

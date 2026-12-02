@@ -32,9 +32,16 @@ public final class GardenGame extends SimpleApplication {
             Map.entry(InputKey.SPACE, KeyInput.KEY_SPACE), Map.entry(InputKey.ONE, KeyInput.KEY_1),
             Map.entry(InputKey.TWO, KeyInput.KEY_2), Map.entry(InputKey.THREE, KeyInput.KEY_3),
             Map.entry(InputKey.Q, KeyInput.KEY_Q), Map.entry(InputKey.ESCAPE, KeyInput.KEY_ESCAPE),
-            Map.entry(InputKey.R, KeyInput.KEY_R), Map.entry(InputKey.M, KeyInput.KEY_M));
-    private static final EnumSet<InputKey> MOVEMENT = EnumSet.of(InputKey.W, InputKey.A, InputKey.S, InputKey.D);
+            Map.entry(InputKey.R, KeyInput.KEY_R), Map.entry(InputKey.M, KeyInput.KEY_M),
+            Map.entry(InputKey.UP, KeyInput.KEY_UP), Map.entry(InputKey.LEFT, KeyInput.KEY_LEFT),
+            Map.entry(InputKey.DOWN, KeyInput.KEY_DOWN), Map.entry(InputKey.RIGHT, KeyInput.KEY_RIGHT),
+            Map.entry(InputKey.ENTER, KeyInput.KEY_RETURN), Map.entry(InputKey.SEVEN, KeyInput.KEY_7),
+            Map.entry(InputKey.EIGHT, KeyInput.KEY_8), Map.entry(InputKey.NINE, KeyInput.KEY_9),
+            Map.entry(InputKey.ZERO, KeyInput.KEY_0));
+    private static final EnumSet<InputKey> MOVEMENT = EnumSet.of(InputKey.W, InputKey.A, InputKey.S, InputKey.D,
+            InputKey.UP, InputKey.LEFT, InputKey.DOWN, InputKey.RIGHT);
     private final GameEngine engine;
+    private final boolean coop;
     private final Map<InputKey, Float> held = new HashMap<>();
     private InputHandler controller;
     private GardenScene scene;
@@ -44,12 +51,13 @@ public final class GardenGame extends SimpleApplication {
     private String notice = "";
     private boolean help;
 
-    private GardenGame(SessionFactory factory) {
+    private GardenGame(SessionFactory factory, boolean coop) {
         engine = new GameEngine(factory);
+        this.coop = coop;
     }
 
-    public static void launch(SessionFactory factory) {
-        var game = new GardenGame(factory);
+    public static void launch(SessionFactory factory, boolean coop) {
+        var game = new GardenGame(factory, coop);
         var settings = new AppSettings(true);
         settings.setTitle("Nangor Blast | Green Garden");
         settings.setResolution(1280, 820);
@@ -72,9 +80,9 @@ public final class GardenGame extends SimpleApplication {
         inputManager.setCursorVisible(true);
         controller = new InputHandler(() -> Optional.ofNullable(nextKey), engine, PlayerCommands.bindings());
         scene = new GardenScene(assetManager, rootNode, cam, viewPort);
-        hud = new GardenHud(assetManager, guiNode);
+        hud = new GardenHud(assetManager, guiNode, coop);
         hud.resize(cam.getWidth(), cam.getHeight());
-        try (var demo = new GameEngine(new GreenGardenSessionFactory(null))) {
+        try (var demo = new GameEngine(new GreenGardenSessionFactory(null, coop))) {
             // Preview memakai layout bawaan dan tidak menjalankan simulasi.
             demo.start();
             preview = demo.snapshot();

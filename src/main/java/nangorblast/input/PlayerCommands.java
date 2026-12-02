@@ -18,16 +18,25 @@ public final class PlayerCommands {
     private PlayerCommands() { }
 
     public static Map<InputKey, Command> bindings() {
-        return Map.of(
-                InputKey.W, move(0, Direction.UP),
-                InputKey.A, move(0, Direction.LEFT),
-                InputKey.S, move(0, Direction.DOWN),
-                InputKey.D, move(0, Direction.RIGHT),
-                InputKey.SPACE, forPlayer(0, PlayerCommands::placeBomb),
-                InputKey.ONE, select(0, BombType.NORMAL),
-                InputKey.TWO, select(0, BombType.PUMPED),
-                InputKey.THREE, select(0, BombType.REMOTE),
-                InputKey.Q, forPlayer(0, Player::detonateRemoteBombs));
+        return Map.ofEntries(
+                Map.entry(InputKey.W, move(0, Direction.UP)),
+                Map.entry(InputKey.A, move(0, Direction.LEFT)),
+                Map.entry(InputKey.S, move(0, Direction.DOWN)),
+                Map.entry(InputKey.D, move(0, Direction.RIGHT)),
+                Map.entry(InputKey.SPACE, forPlayer(0, PlayerCommands::placeBomb)),
+                Map.entry(InputKey.ONE, select(0, BombType.NORMAL)),
+                Map.entry(InputKey.TWO, select(0, BombType.PUMPED)),
+                Map.entry(InputKey.THREE, select(0, BombType.REMOTE)),
+                Map.entry(InputKey.Q, forPlayer(0, Player::detonateRemoteBombs)),
+                Map.entry(InputKey.UP, move(1, Direction.UP)),
+                Map.entry(InputKey.LEFT, move(1, Direction.LEFT)),
+                Map.entry(InputKey.DOWN, move(1, Direction.DOWN)),
+                Map.entry(InputKey.RIGHT, move(1, Direction.RIGHT)),
+                Map.entry(InputKey.ENTER, forPlayer(1, PlayerCommands::placeBomb)),
+                Map.entry(InputKey.SEVEN, select(1, BombType.NORMAL)),
+                Map.entry(InputKey.EIGHT, select(1, BombType.PUMPED)),
+                Map.entry(InputKey.NINE, select(1, BombType.REMOTE)),
+                Map.entry(InputKey.ZERO, forPlayer(1, Player::detonateRemoteBombs)));
     }
 
     private static Command move(int index, Direction direction) {
