@@ -1,0 +1,190 @@
+package nangorblast.ui.garden;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.jme3.asset.AssetManager;
+import com.jme3.font.BitmapFont;
+import com.jme3.font.BitmapText;
+import com.jme3.material.Material;
+import com.jme3.material.RenderState;
+import com.jme3.math.ColorRGBA;
+import com.jme3.math.Vector2f;
+import com.jme3.scene.Geometry;
+import com.jme3.scene.Node;
+import com.jme3.scene.shape.Quad;
+
+import nangorblast.core.GameSnapshot;
+import nangorblast.model.GameState;
+
+final class GardenHud {
+    static final int WIDTH = 1120;
+    static final int HEIGHT = 720;
+    private static final ColorRGBA INK = new ColorRGBA(0.045f, 0.095f, 0.105f, 0.97f);
+    private static final ColorRGBA BORDER = new ColorRGBA(0.16f, 0.33f, 0.29f, 1);
+    private static final ColorRGBA TEXT = new ColorRGBA(0.94f, 0.97f, 0.87f, 1);
+    private static final ColorRGBA MUTED = new ColorRGBA(0.70f, 0.81f, 0.76f, 1);
+    private static final ColorRGBA MINT = new ColorRGBA(0.65f, 0.94f, 0.64f, 1);
+    private static final ColorRGBA GOLD = new ColorRGBA(1f, 0.74f, 0.39f, 1);
+
+    private final Node layer = new Node("HUD");
+    private final AssetManager assets;
+    private final BitmapFont font;
+    private final List<Button> buttons = new ArrayList<>();
+    private float offsetX;
+    private float offsetY;
+    private float scale = 1;
+    private Object previous;
+
+    GardenHud(AssetManager assets, Node parent) {
+        this.assets = assets;
+        this.font = assets.loadFont("Interface/Fonts/Default.fnt");
+        parent.attachChild(layer);
+    }
+
+    void resize(int width, int height) {
+        scale = Math.max(0.01f, Math.min((float) width / WIDTH, (float) height / HEIGHT));
+        offsetX = (width - WIDTH * scale) / 2;
+        offsetY = (height - HEIGHT * scale) / 2;
+        layer.setLocalScale(scale);
+        layer.setLocalTranslation(offsetX, offsetY, 0);
+    }
+
+    void menu(boolean help, String notice) {
+        if (!redraw(List.of(help, notice))) {
+            return;
+        }
+        panel(30, 134, 390, help ? 482 : 412);
+        text("GREEN GARDEN", 57, help ? 586 : 515, 18, MINT, 3);
+        text(help ? "How to Play" : "Nangor Blast", 55, help ? 548 : 476, 46, TEXT, 3);
+        if (help) {
+            text("Kalahkan lima musuh dan Draco.", 57, 476, 19, TEXT, 3);
+            text("Capai pintu keluar dalam 300 detik.", 57, 446, 19, TEXT, 3);
+            text("WASD   Gerak      Spasi   Pasang bom", 57, 396, 18, MUTED, 3);
+            text("1 / 2 / 3   Pilih bom      Q   Detonasi", 57, 366, 18, MUTED, 3);
+            text("Esc   Jeda      R   Ulang      M   Menu", 57, 336, 18, MUTED, 3);
+            text("Pumped menghancurkan batu R.", 57, 286, 18, GOLD, 3);
+            text("Draco rentan setelah Fire Breath / Swoop.", 57, 256, 16, GOLD, 3);
+            button(57, 161, 336, 48, "[Esc] Kembali", "back", false);
+        } else {
+            text("Kalahkan Draco. Temukan jalan keluar.", 57, 414, 17, MUTED, 3);
+            button(57, 325, 336, 51, "[1] Start Game", "start", true);
+            button(57, 261, 336, 51, "[2] How to Play", "help", false);
+            button(57, 197, 336, 51, "[3] Exit", "exit", false);
+            // Pesan path dapat panjang. Batasi lebar agar tombol tetap terbaca.
+            String message = notice.length() > 46 ? notice.substring(0, 43) + "..." : notice;
+            text(message, 57, 175, 15, GOLD, 3);
+        }
+    }
+
+    void play(GameSnapshot frame) {
+        var status = List.of(frame.state(), frame.seconds(), frame.score(), frame.players(), frame.enemiesLeft(),
+                java.util.Optional.ofNullable(frame.boss()), frame.exitUnlocked());
+        if (!redraw(status)) {
+            return;
+        }
+        panel(22, 629, 1076, 72);
+        text("NANGOR BLAST", 43, 680, 14, MINT, 3);
+        text("Green Garden", 42, 660, 25, TEXT, 3);
+        stat("WAKTU", String.format("%02d:%02d", frame.seconds() / 60, frame.seconds() % 60), 299);
+        stat("SKOR", Integer.toString(frame.score()), 445);
+        stat("MUSUH", Integer.toString(frame.enemiesLeft()), 586);
+        if (frame.boss() == null) {
+            text(frame.exitUnlocked() ? "Pintu keluar terbuka" : "Kalahkan musuh tersisa", 797, 667, 20, MINT, 3);
+        } else {
+            var boss = frame.boss();
+            text("DRACO   FASE " + boss.phase(), 797, 681, 14, boss.vulnerable() ? GOLD : TEXT, 3);
+            rect(797, 641, 184, 12, BORDER, 2);
+            rect(797, 641, 184f * boss.health() / boss.maxHealth(), 12, boss.vulnerable() ? GOLD : MINT, 3);
+            text(boss.health() + "/" + boss.maxHealth(), 997, 657, 17, TEXT, 3);
+        }
+        panel(22, 20, 1076, 69);
+        for (int i = 0; i < frame.players().size(); i++) {
+            var player = frame.players().get(i);
+            float x = 43 + i * 352;
+            text("P" + (i + 1) + "   NYAWA " + player.lives()
+                    + (player.invulnerable() ? "   KEBAL" : ""), x, 73, 15, MINT, 3);
+            text(player.selectedBomb() + " " + player.activeBombs() + "/" + player.bombCapacity()
+                    + "   Jarak " + player.blastRange() + (player.remoteUnlocked() ? "   Remote aktif" : ""),
+                    x, 50, 19, TEXT, 3);
+        }
+        text("Esc Jeda / Lanjut", 913, 60, 16, MUTED, 3);
+        text("R Ulang   M Menu", 913, 39, 16, MUTED, 3);
+        if (frame.state() != GameState.PLAYING) {
+            panel(355, 230, 410, 263);
+            String title = switch (frame.state()) {
+                case PAUSED -> "Dijeda";
+                case WIN -> "Green Garden aman";
+                case LOSE -> "Misi berakhir";
+                default -> "";
+            };
+            text(title, 385, 464, 31, TEXT, 3);
+            String summary = frame.state() == GameState.PAUSED ? "Perjalanan Deeper menunggu."
+                    : frame.state() + "   |   Skor akhir " + frame.score();
+            text(summary, 385, 412, 20, GOLD, 3);
+            if (frame.state() == GameState.PAUSED) {
+                button(385, 330, 350, 46, "[Esc] Lanjut", "pause", true);
+            }
+            button(385, 256, 163, 46, "[R] Ulang", "restart", frame.state() != GameState.PAUSED);
+            button(568, 256, 167, 46, "[M] Menu", "back", false);
+        }
+    }
+
+    String click(Vector2f cursor) {
+        float x = (cursor.x - offsetX) / scale;
+        float y = (cursor.y - offsetY) / scale;
+        return buttons.stream().filter(button -> button.contains(x, y)).findFirst()
+                .map(Button::action).orElse("");
+    }
+
+    private boolean redraw(Object state) {
+        if (state.equals(previous)) {
+            return false;
+        }
+        previous = state;
+        layer.detachAllChildren();
+        buttons.clear();
+        return true;
+    }
+
+    private void stat(String label, String value, float x) {
+        text(label, x, 681, 14, MUTED, 3);
+        text(value, x, 659, 24, TEXT, 3);
+    }
+
+    private void panel(float x, float y, float width, float height) {
+        rect(x - 1, y - 1, width + 2, height + 2, BORDER, 0);
+        rect(x, y, width, height, INK, 1);
+    }
+
+    private void button(float x, float y, float width, float height, String caption, String action, boolean primary) {
+        rect(x, y, width, height, primary ? MINT : BORDER, 2);
+        text(caption, x + 16, y + height - 14, 19, primary ? INK : TEXT, 3);
+        buttons.add(new Button(x, y, width, height, action));
+    }
+
+    private void text(String label, float x, float y, float size, ColorRGBA color, float depth) {
+        var text = new BitmapText(font);
+        text.setText(label);
+        text.setSize(size);
+        text.setColor(color);
+        text.setLocalTranslation(x, y, depth);
+        layer.attachChild(text);
+    }
+
+    private void rect(float x, float y, float width, float height, ColorRGBA color, float depth) {
+        var geometry = new Geometry("HUD surface", new Quad(width, height));
+        var material = new Material(assets, "Common/MatDefs/Misc/Unshaded.j3md");
+        material.setColor("Color", color);
+        material.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Alpha);
+        geometry.setMaterial(material);
+        geometry.setLocalTranslation(x, y, depth);
+        layer.attachChild(geometry);
+    }
+
+    private record Button(float x, float y, float width, float height, String action) {
+        boolean contains(float px, float py) {
+            return px >= x && px <= x + width && py >= y && py <= y + height;
+        }
+    }
+}
