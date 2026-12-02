@@ -36,11 +36,20 @@ class LanternaKeySourceTest {
         assertTrue(LanternaKeySource.translate(new KeyStroke('x', false, false)).isEmpty());
         assertTrue(LanternaKeySource.translate(new KeyStroke('d', true, false)).isEmpty());
         assertTrue(LanternaKeySource.translate(new KeyStroke('d', false, true)).isEmpty());
-        assertTrue(LanternaKeySource.translate(new KeyStroke(KeyType.Enter)).isEmpty());
+        assertTrue(LanternaKeySource.translate(new KeyStroke(KeyType.Tab)).isEmpty());
         assertEquals(Optional.of(InputKey.ESCAPE),
                 LanternaKeySource.translate(new KeyStroke(KeyType.Escape)));
         assertEquals(Optional.of(InputKey.EOF),
                 LanternaKeySource.translate(new KeyStroke(KeyType.EOF)));
+    }
+
+    @Test
+    void translatesIndependentControlsForSecondPlayer() {
+        var expected = Map.of(KeyType.ArrowUp, InputKey.UP, KeyType.ArrowDown, InputKey.DOWN,
+                KeyType.ArrowLeft, InputKey.LEFT, KeyType.ArrowRight, InputKey.RIGHT, KeyType.Enter, InputKey.ENTER);
+        expected.forEach((key, action) -> assertEquals(Optional.of(action),
+                LanternaKeySource.translate(new KeyStroke(key))));
+        assertEquals(Optional.of(InputKey.ZERO), LanternaKeySource.translate(new KeyStroke('0', false, false)));
     }
 
     @Test

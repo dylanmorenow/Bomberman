@@ -1,6 +1,7 @@
 package nangorblast.core;
 
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.random.RandomGenerator;
 
 import nangorblast.map.EntityFactory;
@@ -9,6 +10,9 @@ import nangorblast.map.InvalidMapException;
 import nangorblast.map.MapLoader;
 import nangorblast.map.MapValidator;
 import nangorblast.map.PowerUpSpawner;
+import nangorblast.boss.Boss;
+import nangorblast.model.Direction;
+import nangorblast.model.Position;
 import nangorblast.player.Player;
 
 public final class GreenGardenSessionFactory implements SessionFactory {
@@ -16,9 +20,15 @@ public final class GreenGardenSessionFactory implements SessionFactory {
     private final MapLoader loader = new MapLoader(entities);
     private final MapValidator validator = new MapValidator();
     private final String mapPath;
+    private final boolean coop;
 
     public GreenGardenSessionFactory(String mapPath) {
+        this(mapPath, false);
+    }
+
+    public GreenGardenSessionFactory(String mapPath, boolean coop) {
         this.mapPath = mapPath;
+        this.coop = coop;
     }
 
     @Override
@@ -29,7 +39,9 @@ public final class GreenGardenSessionFactory implements SessionFactory {
             var remote = PowerUpSpawner.guaranteedRemote(map)
                     .orElseThrow(() -> new InvalidMapException("Tidak ada lantai untuk Remote Detonator"));
             PowerUpSpawner.assignCrateDrops(map, RandomGenerator.getDefault());
-            var session = new GreenGardenSession(map, entities);
+            Player first = new Player(1, map.playerSpawn());
+            var players = coop ? List.of(first, new Player(2, secondSpawn(map))) : List.of(first);
+            var session = new GreenGardenSession(map, entities, players);
             session.world().addPowerUp(remote);
             return session;
         } catch (InvalidMapException failure) {
@@ -37,14 +49,23 @@ public final class GreenGardenSessionFactory implements SessionFactory {
         }
     }
 
+    private static Position secondSpawn(GameMap map) throws InvalidMapException {
+        return Stream.of(Direction.RIGHT, Direction.DOWN, Direction.LEFT, Direction.UP)
+                .map(map.playerSpawn()::move)
+                .filter(map::isWalkable)
+                .filter(tile -> !tile.equals(map.exit()) && !tile.equals(map.bossSpawn())
+                        && !map.enemySpawns().contains(tile))
+                .findFirst()
+                .orElseThrow(() -> new InvalidMapException("Co-op memerlukan satu lantai kosong di samping spawn"));
+    }
+
     private static final class GreenGardenSession implements GameSession {
         private final GameWorldImplementation world;
         private int score;
 
-        GreenGardenSession(GameMap map, EntityFactory entities) {
+        GreenGardenSession(GameMap map, EntityFactory entities, List<Player> players) {
             var enemies = entities.createEnemies(map);
-            world = new GameWorldImplementation(map, List.of(new Player(1, map.playerSpawn())),
-                    enemies, points -> score += points);
+            world = new GameWorldImplementation(map, players, enemies, points -> score += points);
             enemies.forEach(enemy -> enemy.addObserver(defeated -> world.addScore(defeated.getScoreValue())));
         }
 
@@ -60,6 +81,12 @@ public final class GreenGardenSessionFactory implements SessionFactory {
         public boolean hasReachedExit() {
             return world.players().stream().anyMatch(player ->
                     player.isAlive() && player.getPosition().equals(world.map().exit()));
+        }
+
+        @Override
+        public boolean exitUnlocked() {
+            return world.players().size() == 1 ? GameSession.super.exitUnlocked()
+                    : world.enemies().stream().noneMatch(Boss.class::isInstance);
         }
 
         @Override

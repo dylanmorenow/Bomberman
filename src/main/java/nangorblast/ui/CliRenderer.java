@@ -1,6 +1,7 @@
 package nangorblast.ui;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.googlecode.lanterna.TextColor;
@@ -13,25 +14,33 @@ import nangorblast.model.Position;
 
 final class CliRenderer implements Renderer {
     private final Screen screen;
+    private final boolean coop;
 
-    CliRenderer(Screen screen) {
+    CliRenderer(Screen screen, boolean coop) {
         this.screen = screen;
+        this.coop = coop;
     }
 
     void menu(boolean help, String notice) throws IOException {
         TextGraphics canvas = begin();
-        write(canvas, 2, 1, "NANGOR BLAST  /  GREEN GARDEN", TextColor.ANSI.GREEN_BRIGHT);
-        List<String> lines = help ? List.of(
+        write(canvas, 2, 1, title(), TextColor.ANSI.GREEN_BRIGHT);
+        var lines = new ArrayList<>(help ? List.of(
                 "HOW TO PLAY",
-                "Kalahkan lima musuh dan Draco, lalu capai X dalam 300 detik.",
+                coop ? "Kalahkan Draco dan bawa satu pemain hidup ke X." :
+                        "Kalahkan lima musuh dan Draco, lalu capai X dalam 300 detik.",
                 "W A S D  Bergerak          Spasi  Pasang bom",
                 "1 Normal  /  2 Pumped  /  3 Remote       Q  Detonasi",
                 "Esc  Jeda/lanjut         R  Ulang         M  Menu",
                 "Pumped menghancurkan R. Ambil r untuk membuka Remote.",
                 "Hindari !, api, angin, dan ledakan, termasuk bom sendiri.",
-                "Draco rentan setelah Fire Breath atau Swoop.",
-                "Esc / M  Kembali") : List.of(
-                "[1] Start Game", "[2] How to Play", "[3] Exit");
+                "Draco rentan setelah Fire Breath atau Swoop.") : List.of(
+                "[1] Start Game", "[2] How to Play", "[3] Exit"));
+        if (help) {
+            if (coop) {
+                lines.add("P2   Panah gerak   Enter bom   7/8/9 tipe   0 detonasi");
+            }
+            lines.add("Esc / M  Kembali");
+        }
         for (int i = 0; i < lines.size(); i++) {
             write(canvas, 2, 3 + i, lines.get(i), TextColor.ANSI.WHITE);
         }
@@ -42,7 +51,7 @@ final class CliRenderer implements Renderer {
     @Override
     public void render(GameSnapshot frame) throws IOException {
         TextGraphics canvas = begin();
-        write(canvas, 2, 0, "NANGOR BLAST  /  GREEN GARDEN", TextColor.ANSI.GREEN_BRIGHT);
+        write(canvas, 2, 0, title(), TextColor.ANSI.GREEN_BRIGHT);
         write(canvas, 2, 1, String.format("Waktu %02d:%02d   Skor %d   Musuh %d",
                 frame.seconds() / 60, frame.seconds() % 60, frame.score(), frame.enemiesLeft()),
                 TextColor.ANSI.WHITE_BRIGHT);
@@ -69,7 +78,10 @@ final class CliRenderer implements Renderer {
                     boss.vulnerable() ? TextColor.ANSI.GREEN_BRIGHT : TextColor.ANSI.YELLOW);
         }
         if (frame.state() == GameState.PLAYING) {
-            write(canvas, 2, row, "WASD  Spasi  1/2/3  Q  Esc", TextColor.ANSI.WHITE);
+            write(canvas, 2, row++, "WASD  Spasi  1/2/3  Q  Esc", TextColor.ANSI.WHITE);
+            if (coop) {
+                write(canvas, 2, row, "P2   Panah  Enter  7/8/9  0", TextColor.ANSI.WHITE);
+            }
         } else if (frame.state() == GameState.PAUSED) {
             write(canvas, 2, row, "PAUSE   Esc Lanjut   R Ulang   M Menu", TextColor.ANSI.YELLOW_BRIGHT);
         } else {
@@ -77,6 +89,10 @@ final class CliRenderer implements Renderer {
                     + "   R Ulang   M Menu", TextColor.ANSI.YELLOW_BRIGHT);
         }
         screen.refresh();
+    }
+
+    private String title() {
+        return "NANGOR BLAST  /  GREEN GARDEN" + (coop ? " CO-OP" : "");
     }
 
     private TextGraphics begin() {
@@ -87,7 +103,8 @@ final class CliRenderer implements Renderer {
 
     private static void drawTile(TextGraphics canvas, Position tile, char symbol) {
         var color = switch (symbol) {
-            case 'P', '2' -> TextColor.ANSI.CYAN_BRIGHT;
+            case 'P' -> TextColor.ANSI.CYAN_BRIGHT;
+            case '2' -> TextColor.ANSI.MAGENTA_BRIGHT;
             case 'B', 'C', 'E' -> TextColor.ANSI.RED_BRIGHT;
             case '!', '^', '*' -> TextColor.ANSI.YELLOW_BRIGHT;
             case '~' -> TextColor.ANSI.CYAN;

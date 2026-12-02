@@ -15,24 +15,27 @@ public final class Main {
     public static void main(String[] args) {
         String mapPath = null;
         boolean gui = false;
+        boolean coop = false;
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--gui") && !gui) {
                 gui = true;
+            } else if (args[i].equals("--coop") && !coop) {
+                coop = true;
             } else if (args[i].equals("--map") && mapPath == null && i + 1 < args.length
                     && !args[i + 1].isBlank() && !args[i + 1].startsWith("--")) {
                 mapPath = args[++i];
             } else {
-                System.err.println("Penggunaan: nangor-blast [--gui] [--map FILE]");
+                System.err.println("Penggunaan: nangor-blast [--gui] [--coop] [--map FILE]");
                 return;
             }
         }
-        var sessionFactory = new GreenGardenSessionFactory(mapPath);
+        var sessionFactory = new GreenGardenSessionFactory(mapPath, coop);
         if (gui) {
-            GardenGame.launch(sessionFactory);
+            GardenGame.launch(sessionFactory, coop);
             return;
         }
         try (var engine = new GameEngine(sessionFactory)) {
-            CliGame.run(engine);
+            CliGame.run(engine, coop);
         } catch (IOException terminalFailure) {
             LoggerFactory.getLogger(Main.class).error("Terminal tidak dapat dibuka", terminalFailure);
             System.err.println("Terminal tidak dapat dibuka. Jalankan dari terminal interaktif.");
