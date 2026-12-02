@@ -115,15 +115,10 @@ def polygon(name, points, mat, thickness=.02):
 
 def palette():
     return {
-        'fern': material('Fern', (.16,.34,.08)),
-        'moss': material('Moss', (.29,.48,.085)),
         'mint': material('Jade', (.075,.32,.22)),
-        'sage': material('Sage highlights', (.39,.59,.19)),
         'dark': material('Dark iron', (.035,.062,.069), .37, .56),
         'gold': material('Aged bronze', (.55,.29,.07), .36, .7),
         'cream': material('Warm ivory', (.9,.79,.56)),
-        'eye': material('Deep espresso', (.021,.017,.012), .3),
-        'clay': material('Terracotta', (.53,.145,.068)),
         'red': material('Red enamel', (.64,.08,.048), .32, .23),
         'blue': material('Azure enamel', (.055,.25,.52), .35, .34),
         'cyan': material('Cyan glass', (.11,.65,.87), .26, .1, .55),
@@ -149,68 +144,6 @@ def floor_tile():
     obj = bpy.data.objects.new('Limestone floor tile', data)
     bpy.context.collection.objects.link(obj)
     data.materials.append(mat)
-
-
-def enemy(p, chase=False):
-    skin, shell = (p['clay'], p['red']) if chase else (p['fern'], p['moss'])
-    ellipsoid('Rounded body', (0,.035,.255), (.27,.28,.21), skin)
-    for side in (-1,1):
-        for y in (-.12,.09,.22):
-            ellipsoid('Crawler toe', (side*.218,y,.085), (.102,.077,.085), skin)
-    ellipsoid('Shell', (0,.09,.33), (.232,.215,.135), shell)
-    ellipsoid('Face', (0,-.174,.284), (.215,.147,.158), skin)
-    for side in (-1,1):
-        x = side*.092
-        ellipsoid('Eye', (x,-.292,.32), (.055,.031,.064), p['cream'], side*.13)
-        ellipsoid('Pupil', (x+side*.003,-.316,.326), (.024,.013,.036), p['eye'])
-        ellipsoid('Catchlight', (x-.007,-.327,.341), (.006,.005,.008), p['cream'])
-        if chase:
-            taper('Raked horn', (side*.12,-.14,.39),(side*.20,-.15,.54),.038,.007,p['cream'])
-        else:
-            ellipsoid('Leaf frond', (side*.064,.016,.492),(.055,.032,.108),p['sage'],side*.71)
-    strand('Mouth', [(-.032,-.309,.254),(0,-.316,.244),(.033,-.309,.254)],.007,p['eye'])
-    for i in range(5):
-        a=i*2*pi/5
-        ellipsoid('Shell fleck',(.153*cos(a),.09+.13*sin(a),.421),(.043,.028,.015),p['gold' if chase else 'sage'])
-
-
-def draco(p):
-    green, shade, belly = p['mint'], p['fern'], p['sage']
-    ellipsoid('Body', (0,.08,.38), (.285,.31,.321),green)
-    ellipsoid('Belly', (0,-.15,.37), (.208,.135,.251),belly)
-    ellipsoid('Head', (0,-.20,.726),(.255,.218,.214),green)
-    ellipsoid('Snout', (0,-.368,.655),(.192,.143,.102),belly)
-    tail=[(0,.29,.29),(.03,.43,.22),(.15,.62,.18),(.31,.71,.23),(.39,.61,.28)]
-    for i,(a,b) in enumerate(zip(tail,tail[1:])):
-        radius=.119-i*.024
-        taper('Tail segment',a,b,radius,radius-.023,green)
-        ellipsoid('Tail joint',b,(radius-.026,)*3,green)
-    for side in (-1,1):
-        x=lambda v:side*v
-        ellipsoid('Haunch',(x(.205),.085,.176),(.15,.165,.161),shade)
-        ellipsoid('Hind paw',(x(.22),-.025,.084),(.153,.153,.084),green)
-        ellipsoid('Front paw',(x(.143),-.232,.07),(.102,.119,.07),green)
-        taper('Forearm',(x(.183),-.11,.30),(x(.145),-.218,.111),.080,.064,green)
-        for toe in (-1,0,1):
-            taper('Toe claw',(x(.145)+toe*.046,-.304,.066),
-                  (x(.145)+toe*.046,-.358,.034),.018,.006,p['cream'])
-        taper('Horn base',(x(.148),-.116,.856),(x(.205),-.075,1.037),.057,.031,p['cream'])
-        taper('Horn tip',(x(.205),-.075,1.036),(x(.259),-.019,1.107),.032,.004,p['cream'])
-        ellipsoid('Eye',(x(.104),-.398,.761),(.057,.027,.061),p['gold'])
-        ellipsoid('Pupil',(x(.1),-.420,.764),(.024,.013,.042),p['eye'])
-        ellipsoid('Nostril',(x(.073),-.496,.685),(.025,.013,.015),shade)
-        shoulder=(x(.19),.105,.55)
-        elbow=(x(.35),.17,.82)
-        tip=(x(.60),.24,.86)
-        mid=(x(.50),.36,.61)
-        inner=(x(.32),.41,.46)
-        notch=(x(.43),.28,.54)
-        polygon('Wing membrane',[shoulder,elbow,tip,mid,notch,inner],p['clay'],.022)
-        for a,b in ((shoulder,elbow),(elbow,tip),(elbow,mid),(elbow,inner)):
-            taper('Wing rib',a,b,.024,.012,shade)
-        taper('Wing claw',elbow,(x(.351),.138,.897),.028,.004,p['cream'])
-    for y,z in ((.03,.925),(.18,.70),(.30,.58),(.41,.35),(.55,.28)):
-        taper('Dorsal spike',(0,y,z),(0,y+.065,z+.115),.058,.004,p['gold'])
 
 
 def pumped(p):
@@ -309,8 +242,7 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     factories = {
         'floor-tile': lambda p: floor_tile(),
-        'enemy-patrol': enemy, 'enemy-chase': lambda p: enemy(p, True),
-        'draco': draco, 'pumped-bomb': pumped, 'remote-bomb': remote,
+        'pumped-bomb': pumped, 'remote-bomb': remote,
         'warning-tile': warning, 'explosion-tile': blast, 'gust-tile': gust,
         'exit-lock': exit_lock,
     }

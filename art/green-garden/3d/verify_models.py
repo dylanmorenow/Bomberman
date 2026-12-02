@@ -17,7 +17,10 @@ GROUPS = {
     "powerUps": ["powerup-bomb", "powerup-fire", "powerup-speed", "powerup-remote", "powerup-heart"],
     "effects": ["warning-tile", "explosion-tile", "gust-tile"],
 }
-TRIPO = {"stone-block", "wood-crate", "reinforced-block", "exit-arch", "deeper"}
+TRIPO = {
+    "stone-block", "wood-crate", "reinforced-block", "exit-arch", "deeper",
+    "draco", "enemy-patrol", "enemy-chase",
+}
 
 
 def inspect_glb(file):
