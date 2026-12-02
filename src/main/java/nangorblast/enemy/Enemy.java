@@ -9,4 +9,7 @@ public abstract class Enemy extends Entity {
     protected Enemy(Position position) {
         super(position);
     }
+
+    /** Poin yang diberikan saat enemy ini kalah (F08). Nilainya ditentukan tiap jenis enemy. */
+    public abstract int getScoreValue();
 }
