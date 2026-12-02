@@ -1,0 +1,74 @@
+package nangorblast.core;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import nangorblast.block.Block;
+import nangorblast.bomb.BombType;
+import nangorblast.boss.Boss;
+import nangorblast.boss.WingGustAttack;
+import nangorblast.model.Direction;
+import nangorblast.model.Entity;
+import nangorblast.model.GameState;
+import nangorblast.model.Position;
+
+/** Salinan satu frame untuk renderer. Diambil hanya ketika lock engine dan world dipegang. */
+public record GameSnapshot(GameState state, int seconds, int score, int width, int height,
+                           Map<Position, Character> blocks, Position exit, boolean exitUnlocked,
+                           List<Sprite> sprites, List<PlayerStatus> players, int enemiesLeft,
+                           BossStatus boss) {
+    public record Sprite(Position position, char symbol, Direction direction) { }
+    public record PlayerStatus(int lives, int bombCapacity, int activeBombs, int blastRange,
+                               BombType selectedBomb, boolean remoteUnlocked, boolean invulnerable) { }
+    public record BossStatus(int health, int maxHealth, int phase, boolean vulnerable) { }
+
+    static GameSnapshot empty(GameState state, int seconds) {
+        return new GameSnapshot(state, seconds, 0, 0, 0, Map.of(), null, false, List.of(), List.of(), 0, null);
+    }
+
+    static GameSnapshot capture(GameState state, int seconds, GameSession session) {
+        var world = session.world();
+        var map = world.map();
+        var blocks = new HashMap<Position, Character>();
+        for (int y = 0; y < map.height(); y++) {
+            for (int x = 0; x < map.width(); x++) {
+                var tile = new Position(x, y);
+                map.blockAt(tile).map(Block::symbol).ifPresent(symbol -> blocks.put(tile, symbol));
+            }
+        }
+        var sprites = new ArrayList<Sprite>();
+        world.powerUps().forEach(item -> add(sprites, item, null));
+        world.bombs().forEach(bomb -> add(sprites, bomb, null));
+        BossStatus bossStatus = null;
+        for (var enemy : world.enemies()) {
+            if (enemy instanceof Boss boss) {
+                boss.getWarningTiles().forEach(tile -> sprites.add(new Sprite(tile, '!', null)));
+                char symbol = boss.getCurrentPattern() instanceof WingGustAttack ? '~' : '^';
+                boss.getActiveTiles().forEach(tile -> sprites.add(new Sprite(tile, symbol, null)));
+                bossStatus = new BossStatus(boss.getHealth(), boss.getMaxHealth(),
+                        boss.getCurrentPhase(), boss.isVulnerable());
+            }
+            add(sprites, enemy, enemy.getDirection());
+        }
+        world.explosions().forEach(explosion ->
+                explosion.tiles().forEach(tile -> sprites.add(new Sprite(tile, '*', null))));
+        var players = new ArrayList<PlayerStatus>();
+        for (var player : world.players()) {
+            add(sprites, player, player.getDirection());
+            players.add(new PlayerStatus(player.getLives(), player.getBombCapacity(), player.getActiveBombs(),
+                    player.getBlastRange(), player.getSelectedBomb(), player.isRemoteUnlocked(),
+                    player.isInvulnerable()));
+        }
+        return new GameSnapshot(state, seconds, session.score(), map.width(), map.height(),
+                Map.copyOf(blocks), map.exit(), session.exitUnlocked(), List.copyOf(sprites),
+                List.copyOf(players), world.enemies().size(), bossStatus);
+    }
+
+    private static void add(List<Sprite> sprites, Entity entity, Direction direction) {
+        if (entity.isActive()) {
+            sprites.add(new Sprite(entity.getPosition(), entity.symbol(), direction));
+        }
+    }
+}
