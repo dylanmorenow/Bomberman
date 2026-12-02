@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 import nangorblast.block.IndestructibleBlock;
+import nangorblast.powerup.PowerUpType;
 import nangorblast.model.Position;
 
 /** F00.3 - Validasi map sebelum sesi PLAYING dibuka. */
@@ -15,7 +17,24 @@ public class MapValidator {
     public void validate(GameMap map) throws InvalidMapException {
         checkSize(map);
         checkSpawns(map);
+        checkBlocks(map);
         checkReachable(map);
+        if (!map.placedPowerUps().containsValue(PowerUpType.REMOTE_DETONATOR)
+                && PowerUpSpawner.guaranteedRemote(map).isEmpty()) {
+            throw new InvalidMapException("Tidak ada lantai terjangkau untuk Remote Detonator");
+        }
+    }
+
+    private void checkBlocks(GameMap map) throws InvalidMapException {
+        var missing = new TreeSet<>(Set.of('#', 'D', 'R'));
+        for (int y = 0; y < map.height(); y++) {
+            for (int x = 0; x < map.width(); x++) {
+                map.blockAt(new Position(x, y)).ifPresent(block -> missing.remove(block.symbol()));
+            }
+        }
+        if (!missing.isEmpty()) {
+            throw new InvalidMapException("Map Green Garden memerlukan block berikut: " + missing);
+        }
     }
 
     private void checkSize(GameMap map) throws InvalidMapException {
@@ -55,7 +74,9 @@ public class MapValidator {
      * dianggap bisa dilalui; hanya Indestructible Block yang menjadi dinding permanen.
      */
     private void checkReachable(GameMap map) throws InvalidMapException {
-        for (Position p : allSpawns(map)) {
+        var targets = allSpawns(map);
+        targets.addAll(map.placedPowerUps().keySet());
+        for (Position p : targets) {
             if (!p.equals(map.playerSpawn()) && Pathfinder.firstStep(map.playerSpawn(), p,
                     tile -> map.inBounds(tile) && !isPermanentWall(map, tile)).isEmpty()) {
                 throw new InvalidMapException("Tidak terjangkau dari spawn player: " + p);

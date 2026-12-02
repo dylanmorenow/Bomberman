@@ -1,18 +1,30 @@
 package nangorblast;
 
 import java.io.IOException;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 
 import org.slf4j.LoggerFactory;
 
 import nangorblast.core.GameEngine;
 import nangorblast.core.GreenGardenSessionFactory;
+import nangorblast.map.InvalidMapException;
 import nangorblast.ui.CliGame;
+import nangorblast.ui.MapMaker;
 import nangorblast.ui.garden.GardenGame;
 
 public final class Main {
     private Main() { }
 
     public static void main(String[] args) {
+        if (args.length == 2 && args[0].equals("--edit") && !args[1].isBlank() && !args[1].startsWith("--")) {
+            try {
+                MapMaker.run(Path.of(args[1]));
+            } catch (InvalidPathException | InvalidMapException | IOException failure) {
+                System.err.println("Editor gagal dibuka. " + failure.getMessage());
+            }
+            return;
+        }
         String mapPath = null;
         boolean gui = false;
         boolean coop = false;
@@ -25,7 +37,7 @@ public final class Main {
                     && !args[i + 1].isBlank() && !args[i + 1].startsWith("--")) {
                 mapPath = args[++i];
             } else {
-                System.err.println("Penggunaan: nangor-blast [--gui] [--coop] [--map FILE]");
+                System.err.println("Penggunaan: nangor-blast [--gui] [--coop] [--map FILE] atau nangor-blast --edit FILE");
                 return;
             }
         }

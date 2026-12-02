@@ -30,6 +30,7 @@ public final class PowerUpSpawner {
     /** Sediakan Remote Detonator di lantai terdekat di luar titik spawn/exit. */
     public static Optional<PowerUp> guaranteedRemote(GameMap map) {
         Set<Position> reserved = new HashSet<>(map.enemySpawns());
+        reserved.addAll(map.placedPowerUps().keySet());
         reserved.add(map.bossSpawn());
         reserved.add(map.exit());
         Position start = map.playerSpawn();

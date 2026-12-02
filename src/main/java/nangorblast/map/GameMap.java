@@ -1,12 +1,14 @@
 package nangorblast.map;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
 import nangorblast.block.Block;
 import nangorblast.model.Position;
+import nangorblast.powerup.PowerUpType;
 
 /**
  * Implementasi {@link MapGrid}: array 2D {@link Tile} (indeks [y][x]).
@@ -26,6 +28,7 @@ public class GameMap implements MapGrid {
     private Position bossSpawn;
     private Set<Position> bossArea = Set.of();
     private Position exit;
+    private Map<Position, PowerUpType> placedPowerUps = Map.of();
 
     /**
      * @throws IllegalArgumentException jika grid kosong, tidak persegi panjang, atau berisi tile null
@@ -59,6 +62,14 @@ public class GameMap implements MapGrid {
 
     public void setBossArea(Set<Position> area) {
         this.bossArea = Set.copyOf(area);
+    }
+
+    void setPlacedPowerUps(Map<Position, PowerUpType> powerUps) {
+        placedPowerUps = Map.copyOf(powerUps);
+    }
+
+    public Map<Position, PowerUpType> placedPowerUps() {
+        return placedPowerUps;
     }
 
     @Override

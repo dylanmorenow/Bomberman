@@ -69,6 +69,11 @@ untuk detonasi. Nyawa, kapasitas, dan power-up berlaku per pemain. Tim berbagi
 skor dan waktu. Setelah Draco kalah, satu pemain yang masih hidup harus mencapai
 pintu keluar. Ledakan bisa mengenai kedua pemain.
 
+Gunakan `--edit FILE` untuk membuka Map Maker dari terminal. Jika file belum
+ada, editor mulai dari layout Green Garden. Ubah block, spawn, exit, dan
+power-up dengan tombol yang tampil di layar. Tekan **V** untuk mengecek layout
+dan **Enter** untuk menyimpannya. Jalankan ulang dengan `--map FILE` untuk bermain.
+
 ## Struktur folder
 
 ```
@@ -114,7 +119,7 @@ Package di `src/main/java/nangorblast`:
 | F09 | Game Flow (menu, state, game process, game over, pause) | Dylan | CLI Lanterna dan worker simulasi |
 | B01 | GUI | Dylan | Arena 3D jMonkeyEngine, model GLB dan HUD |
 | B02 | Bomb Kick | Dhean | Bergerak ke arah bom untuk menendangnya |
-| B03 | Map Maker | Tepan | Belum |
+| B03 | Map Maker | Tepan | Editor terminal, validasi, simpan dan muat map |
 | B04 | Local Multiplayer | Dylan, Dhean | Co-op dua pemain di CLI dan GUI |
 | B05 | Design Pattern | Semua | Command, Strategy, Factory, dan Observer |
 | BXX | Kreativitas | Daghif | Belum |

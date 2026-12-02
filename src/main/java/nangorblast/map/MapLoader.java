@@ -8,12 +8,15 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 import nangorblast.model.Position;
+import nangorblast.powerup.PowerUpType;
 
 /**
  * Memuat {@link GameMap} dari file teks. Satu baris = satu row (y), satu karakter = satu tile (x).
@@ -21,6 +24,7 @@ import nangorblast.model.Position;
  * <pre>
  *  .  lantai          #  Indestructible Block   D  Destructible Block   R  Reinforced Block
  *  P  spawn player    E  spawn Normal Enemy      B  spawn Boss           X  exit
+ *  +  Bomb Up         f  Fire Up                 s  Speed Up            r  Remote       h  Heart
  * </pre>
  *
  * Baris kosong diabaikan. Loader hanya memeriksa bentuk file; aturan map (ukuran 14x10,
@@ -48,6 +52,10 @@ public class MapLoader {
     }
 
     public GameMap loadDefault() throws InvalidMapException {
+        return parse(defaultRows());
+    }
+
+    static List<String> defaultRows() throws InvalidMapException {
         try (var input = MapLoader.class.getResourceAsStream("/maps/green_garden.txt")) {
             if (input == null) {
                 throw new InvalidMapException("Map Green Garden tidak tersedia di distribusi");
@@ -58,7 +66,7 @@ public class MapLoader {
             while ((line = reader.readLine()) != null) {
                 lines.add(line);
             }
-            return parse(lines);
+            return lines;
         } catch (IOException e) {
             throw new InvalidMapException("Gagal membaca map Green Garden", e);
         }
@@ -88,6 +96,7 @@ public class MapLoader {
 
         GameMap map = new GameMap(tiles);
         map.setSpawns(spawns.player, spawns.enemies, spawns.boss, spawns.exit);
+        map.setPlacedPowerUps(spawns.powerUps);
         map.setBossArea(spawns.boss == null ? Set.of() : bossAreaAround(map, spawns.boss));
         return map;
     }
@@ -108,6 +117,7 @@ public class MapLoader {
                 case 'E' -> spawns.enemies.add(p);
                 case 'B' -> spawns.boss = once(spawns.boss, p, "B (boss)");
                 case 'X' -> spawns.exit = once(spawns.exit, p, "X (exit)");
+                case '+', 'f', 's', 'r', 'h' -> spawns.powerUps.put(p, factory.createPowerUp(c, p).getType());
                 default -> throw new InvalidMapException(
                         "Karakter tidak dikenal '" + c + "' di (" + x + "," + y + ")");
             }
@@ -141,5 +151,6 @@ public class MapLoader {
         Position boss;
         Position exit;
         final List<Position> enemies = new ArrayList<>();
+        final Map<Position, PowerUpType> powerUps = new HashMap<>();
     }
 }
