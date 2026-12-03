@@ -2,8 +2,10 @@
 
 ## Milestone 2
 
-- [Buklet Nangor Blast](Buklet-Nangor-Blast.pdf) berisi panduan bermain, pembagian
-  tugas, diagram kelas akhir, pola desain, dan proses pengembangan. Format A5, 8 halaman.
+- [Buklet Nangor Blast](Buklet-Nangor-Blast.pdf) berisi 10 halaman berilustrasi
+  dengan screenshot game, panduan bermain, pembagian tugas, arsitektur, dan
+  pola desain. Buat ulang PDF di Windows dengan `python art/green-garden/ui/build_booklet.py`
+  setelah memasang PyMuPDF. Ilustrasi dan screenshot sumber ada di `art/green-garden/ui/`.
 - [Log Aktivitas Kelompok M](Log-Activity-Kelompok-M.pdf) menggabungkan progres
   empat anggota dengan bukti commit. Kegiatan di luar Git dapat dilengkapi
   berdasarkan catatan anggota.
