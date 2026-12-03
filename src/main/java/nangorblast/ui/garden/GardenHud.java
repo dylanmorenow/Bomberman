@@ -65,10 +65,11 @@ final class GardenHud {
         layer.setLocalTranslation(offsetX, offsetY, 0);
     }
 
-    void menu(boolean help, String notice) {
-        if (!redraw(List.of(help, notice))) {
+    void menu(boolean help, String notice, GardenMusic.State music) {
+        if (!redraw(List.of(help, notice, music))) {
             return;
         }
+        musicButton(music, 900, 646);
         panel(30, 134, 390, help ? 482 : 412);
         text(areaTitle(), 57, help ? 586 : 515, 18, MINT, 3);
         text(help ? "How to Play" : "Nangor Blast", 55, help ? 548 : 476, 46, TEXT, 3);
@@ -105,9 +106,9 @@ final class GardenHud {
         }
     }
 
-    void play(GameSnapshot frame) {
+    void play(GameSnapshot frame, GardenMusic.State music) {
         var status = List.of(frame.state(), frame.seconds(), frame.score(), frame.players(), frame.enemiesLeft(),
-                java.util.Optional.ofNullable(frame.boss()), frame.exitUnlocked());
+                java.util.Optional.ofNullable(frame.boss()), frame.exitUnlocked(), music);
         if (!redraw(status)) {
             return;
         }
@@ -149,10 +150,19 @@ final class GardenHud {
                     : frame.state() + "   |   Skor akhir " + frame.score();
             text(summary, 385, 412, 20, GOLD, 3);
             if (frame.state() == GameState.PAUSED) {
+                musicButton(music, 549, 429);
                 button(385, 330, 350, 46, "[Esc] Lanjut", "pause", true);
             }
             button(385, 256, 163, 46, "[R] Ulang", "restart", frame.state() != GameState.PAUSED);
             button(568, 256, 167, 46, "[M] Menu", "back", false);
+        }
+    }
+
+    private void musicButton(GardenMusic.State state, float x, float y) {
+        switch (state) {
+            case ON -> button(x, y, 186, 40, "[F2] Musik aktif", "music", false);
+            case OFF -> button(x, y, 186, 40, "[F2] Musik mati", "music", false);
+            case UNAVAILABLE -> text("Audio tidak tersedia", x + 9, y + 26, 16, MUTED, 3);
         }
     }
 

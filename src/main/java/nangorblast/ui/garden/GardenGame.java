@@ -47,6 +47,7 @@ public final class GardenGame extends SimpleApplication {
     private InputHandler controller;
     private GardenScene scene;
     private GardenHud hud;
+    private GardenMusic music;
     private GameSnapshot preview;
     private InputKey nextKey;
     private String notice = "";
@@ -83,6 +84,7 @@ public final class GardenGame extends SimpleApplication {
         controller = new InputHandler(() -> Optional.ofNullable(nextKey), engine, PlayerCommands.bindings());
         scene = new GardenScene(assetManager, rootNode, cam, viewPort);
         hud = new GardenHud(assetManager, guiNode, mode);
+        music = new GardenMusic();
         hud.resize(cam.getWidth(), cam.getHeight());
         try (var demo = new GameEngine(new GreenGardenSessionFactory(null, mode))) {
             // Preview memakai layout bawaan dan tidak menjalankan simulasi.
@@ -111,17 +113,25 @@ public final class GardenGame extends SimpleApplication {
                 click(hud.click(inputManager.getCursorPosition()));
             }
         }, "garden-click");
+        inputManager.addMapping("garden-music", new KeyTrigger(KeyInput.KEY_F2));
+        inputManager.addListener((ActionListener) (name, pressed, tpf) -> {
+            if (pressed) {
+                music.toggle();
+            }
+        }, "garden-music");
     }
 
     @Override
     public void simpleUpdate(float tpf) {
         GameSnapshot frame = engine.snapshot();
+        music.update(frame.state() == GameState.MENU || frame.state() == GameState.PLAYING);
         if (frame.state() == GameState.MENU) {
             scene.update(preview, tpf);
-            hud.menu(help, engine.getFailureMessage().orElse(controller.getFailureMessage().orElse(notice)));
+            hud.menu(help, engine.getFailureMessage().orElse(controller.getFailureMessage().orElse(notice)),
+                    music.state());
         } else {
             scene.update(frame, frame.state() == GameState.PLAYING ? tpf : 0);
-            hud.play(frame);
+            hud.play(frame, music.state());
             if (frame.state() == GameState.PLAYING) {
                 held.replaceAll((key, remaining) -> {
                     if (remaining <= tpf) {
@@ -163,6 +173,7 @@ public final class GardenGame extends SimpleApplication {
                 }
             }
             case "help" -> help = true;
+            case "music" -> music.toggle();
             case "exit" -> stop();
             case "pause" -> dispatch(InputKey.ESCAPE);
             case "restart" -> dispatch(InputKey.R);
@@ -210,6 +221,9 @@ public final class GardenGame extends SimpleApplication {
 
     @Override
     public void destroy() {
+        if (music != null) {
+            music.close();
+        }
         engine.close();
         super.destroy();
     }
