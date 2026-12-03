@@ -24,8 +24,9 @@ unit tile, sedangkan `triangles` dihitung setelah GLB diimpor ulang.
 Gambar `exit-lock` di depan arch untuk pintu terkunci. Gambar `warning-tile`
 pada tile yang ditandai engine. `explosion-tile` dapat dipakai untuk ledakan dan
 Fire Breath, sementara `gust-tile` menandai Wing Gust. Bite dan Swoop memakai
-pose Draco dan overlay bahaya. Deeper punya klip `Idle` dan `Walk`.
-Tampilan mengikuti arah hadap, perpindahan, status rentan Draco, dan tile bahaya dari engine.
+pose Draco dan overlay bahaya. Deeper punya klip `Idle` dan `Walk`. Draco punya
+klip siaga, peringatan, empat serangan, pemulihan, dan jatuh. Tampilan membaca
+arah, fase, serta tile dari engine agar animasi mengikuti aturan permainan.
 
 ## Sumber dan pemeriksaan
 
@@ -43,6 +44,7 @@ repository dengan Blender 4.5 atau lebih baru:
 ```powershell
 blender -b --python-exit-code 1 --python art/green-garden/3d/build_models.py
 blender -b --python-exit-code 1 --python art/green-garden/3d/rig_deeper.py
+blender -b --python-exit-code 1 --python art/green-garden/3d/rig_draco.py
 blender -b --python-exit-code 1 --python art/green-garden/3d/verify_models.py -- --render
 ```
 
