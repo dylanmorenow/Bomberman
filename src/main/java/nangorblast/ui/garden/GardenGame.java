@@ -13,12 +13,12 @@ import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
 import com.jme3.input.controls.MouseButtonTrigger;
 import com.jme3.math.ColorRGBA;
+import com.jme3.scene.Spatial;
 import com.jme3.system.AppSettings;
 
 import nangorblast.core.GameEngine;
 import nangorblast.core.GameInitializationException;
 import nangorblast.core.GameSnapshot;
-import nangorblast.core.GreenGardenSessionFactory;
 import nangorblast.core.PlayMode;
 import nangorblast.core.SessionFactory;
 import nangorblast.input.InputHandler;
@@ -48,7 +48,6 @@ public final class GardenGame extends SimpleApplication {
     private GardenScene scene;
     private GardenHud hud;
     private GardenMusic music;
-    private GameSnapshot preview;
     private InputKey nextKey;
     private String notice = "";
     private boolean help;
@@ -86,13 +85,6 @@ public final class GardenGame extends SimpleApplication {
         hud = new GardenHud(assetManager, guiNode, mode);
         music = new GardenMusic();
         hud.resize(cam.getWidth(), cam.getHeight());
-        try (var demo = new GameEngine(new GreenGardenSessionFactory(null, mode))) {
-            // Preview memakai layout bawaan dan tidak menjalankan simulasi.
-            demo.start();
-            preview = demo.snapshot();
-        } catch (GameInitializationException failure) {
-            throw new IllegalStateException("Preview Green Garden tidak dapat dimuat", failure);
-        }
         KEY_CODES.forEach((key, code) -> {
             String mapping = "garden-" + key.name();
             inputManager.addMapping(mapping, new KeyTrigger(code));
@@ -126,10 +118,11 @@ public final class GardenGame extends SimpleApplication {
         GameSnapshot frame = engine.snapshot();
         music.update(frame.state() == GameState.MENU || frame.state() == GameState.PLAYING);
         if (frame.state() == GameState.MENU) {
-            scene.update(preview, tpf);
+            rootNode.setCullHint(Spatial.CullHint.Always);
             hud.menu(help, engine.getFailureMessage().orElse(controller.getFailureMessage().orElse(notice)),
                     music.state());
         } else {
+            rootNode.setCullHint(Spatial.CullHint.Inherit);
             scene.update(frame, frame.state() == GameState.PLAYING ? tpf : 0);
             hud.play(frame, music.state());
             if (frame.state() == GameState.PLAYING) {
