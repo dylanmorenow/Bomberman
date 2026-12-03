@@ -38,7 +38,9 @@ def load_placed(name, x, y):
     inspect_glb(file)
     previous = set(bpy.context.scene.objects)
     bpy.ops.import_scene.gltf(filepath=str(file))
-    actors = set(bpy.context.scene.objects) - previous
+    # Blender adds a viewport-only bone shape when importing a skinned GLB.
+    actors = {obj for obj in set(bpy.context.scene.objects) - previous
+              if not any(collection.name == "glTF_not_exported" for collection in obj.users_collection)}
     meshes = [o for o in actors if o.type == 'MESH']
     assert meshes and all(len(o.data.polygons) for o in meshes), name
     points = [o.matrix_world @ vertex.co for o in meshes for vertex in o.data.vertices]

@@ -26,6 +26,7 @@ public abstract class Enemy extends Entity implements Updatable, Damageable {
     protected Direction direction = Direction.DOWN;
 
     private final List<EnemyObserver> observers = new ArrayList<>();
+    private final Position spawnPosition;
     private boolean defeatedNotified;
 
     protected Enemy(Position position) {
@@ -46,12 +47,14 @@ public abstract class Enemy extends Entity implements Updatable, Damageable {
         this.health = health;
         this.speed = speed;
         this.scoreValue = scoreValue;
+        this.spawnPosition = position;
     }
 
     public int getHealth() { return health; }
     public double getSpeed() { return speed; }
     public int getScoreValue() { return scoreValue; }
     public Direction getDirection() { return direction; }
+    public Position getSpawnPosition() { return spawnPosition; }
     public void setDirection(Direction direction) { this.direction = Objects.requireNonNull(direction); }
     public boolean isAlive() { return active && health > 0; }
 
