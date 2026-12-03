@@ -107,11 +107,11 @@ final class GardenAvatar {
         var background = marker(assets, "Latar label", new Sphere(12, 16, 0.19f), ColorRGBA.White);
         background.setLocalScale(1.18f, 0.84f, 0.12f);
         badge.attachChild(background);
-        var text = new BitmapText(assets.loadFont(GardenHud.UI + "canopy.fnt"));
+        var text = new BitmapText(assets.loadFont("Interface/Fonts/Default.fnt"));
         text.setText("P" + (player + 1));
         text.setColor(new ColorRGBA(0.08f, 0.13f, 0.18f, 1));
-        text.setLocalScale(0.009f);
-        text.setLocalTranslation(-text.getLineWidth() * 0.0045f, 0.125f, 0.04f);
+        text.setLocalScale(0.015f);
+        text.setLocalTranslation(-text.getLineWidth() * 0.0075f, 0.1f, 0.04f);
         badge.attachChild(text);
         root.attachChild(badge);
     }
