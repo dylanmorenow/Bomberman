@@ -57,21 +57,14 @@ final class GardenSoundEvents {
         for (int i = 0; i < frame.players().size() && i < previous.players().size(); i++) {
             playerEvents(previous, frame, i, events);
         }
-        if (startedRolling(previous, frame)) {
-            events.add(Cue.KICK);
-        }
-        return events;
-    }
-
-    private static boolean startedRolling(GameSnapshot previous, GameSnapshot frame) {
-        for (var sprite : frame.sprites()) {
-            var bomb = sprite.bomb();
-            if (bomb != null && bomb.kickDirection() != null && previous.sprites().stream().anyMatch(
-                    old -> old.bomb() != null && old.bomb().id() == bomb.id() && old.bomb().kickDirection() == null)) {
-                return true;
+        if (!events.contains(Cue.PLACE) && !events.contains(Cue.BLAST)) {
+            var oldBombs = tiles(previous, "oO@");
+            var bombs = tiles(frame, "oO@");
+            if (bombs.size() == oldBombs.size() && !bombs.equals(oldBombs)) {
+                events.add(Cue.KICK);
             }
         }
-        return false;
+        return events;
     }
 
     private static void playerEvents(GameSnapshot previous, GameSnapshot frame, int index, Set<Cue> events) {

@@ -35,10 +35,6 @@ final class GardenAvatar {
     private final Quaternion rotation = new Quaternion();
     private BombType selectedBomb;
     private String currentClip;
-    private int lives = -1;
-    private int placed;
-    private float recoil;
-    private float placement;
 
     GardenAvatar(AssetManager assets, Node body, Function<String, Node> model, int player, boolean coop) {
         this.model = model;
@@ -68,18 +64,6 @@ final class GardenAvatar {
         heading.setLocalRotation(rotation);
         animation.setGlobalSpeed(tpf > 0 ? 1 : 0);
         play(walking ? "Walk" : "Idle");
-        if (lives >= 0 && player.lives() < lives) {
-            recoil = .26f;
-        }
-        if (player.activeBombs() > placed) {
-            placement = .24f;
-        }
-        lives = player.lives();
-        placed = player.activeBombs();
-        recoil = Math.max(0, recoil - tpf);
-        placement = Math.max(0, placement - tpf);
-        float squash = .16f * recoil / .26f + .09f * placement / .24f;
-        heading.setLocalScale(1 + squash * .42f, 1 - squash, 1 + squash * .42f);
 
         if (selectedBomb != player.selectedBomb()) {
             selectedBomb = player.selectedBomb();
@@ -95,7 +79,7 @@ final class GardenAvatar {
             bombMarker.getMaterial().setColor("Color", GardenHud.bombColor(selectedBomb));
         }
         float bob = walking ? 0.032f * FastMath.sin(elapsed * 16) : 0.018f * FastMath.sin(elapsed * 4);
-        carrier.setLocalTranslation(-0.37f, 0.43f + bob - placement * .8f, 0.19f);
+        carrier.setLocalTranslation(-0.37f, 0.43f + bob, 0.19f);
         boolean flicker = player.invulnerable() && ((int) (elapsed * 12) & 1) == 0;
         heading.setCullHint(flicker ? Spatial.CullHint.Always : Spatial.CullHint.Inherit);
     }

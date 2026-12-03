@@ -20,12 +20,11 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
                            Map<Position, Character> blocks, Position exit, boolean exitUnlocked,
                            List<Sprite> sprites, List<PlayerStatus> players, int enemiesLeft,
                            BossStatus boss, long detonationCount) {
-    public record Sprite(Position position, char symbol, Direction direction, Position enemySpawn, BombVisual bomb) {
+    public record Sprite(Position position, char symbol, Direction direction, Position enemySpawn) {
         public Sprite(Position position, char symbol, Direction direction) {
-            this(position, symbol, direction, null, null);
+            this(position, symbol, direction, null);
         }
     }
-    public record BombVisual(long id, float fuseSeconds, Direction kickDirection) { }
     public record PlayerStatus(int lives, int bombCapacity, int activeBombs, int blastRange,
                                BombType selectedBomb, boolean remoteUnlocked, boolean invulnerable) { }
     public record BossStatus(int health, int maxHealth, int phase, boolean vulnerable, BossState stage,
@@ -47,12 +46,7 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
         }
         var sprites = new ArrayList<Sprite>();
         world.powerUps().forEach(item -> add(sprites, item, null));
-        for (var bomb : world.bombs()) {
-            if (bomb.isActive()) {
-                var visual = new BombVisual(bomb.getId(), (float) bomb.getFuseSeconds(), bomb.getKickDirection());
-                sprites.add(new Sprite(bomb.getPosition(), bomb.symbol(), null, null, visual));
-            }
-        }
+        world.bombs().forEach(bomb -> add(sprites, bomb, null));
         BossStatus bossStatus = null;
         for (var enemy : world.enemies()) {
             if (enemy instanceof Boss boss) {
@@ -66,7 +60,7 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
             }
             if (enemy.isActive()) {
                 sprites.add(new Sprite(enemy.getPosition(), enemy.symbol(), enemy.getDirection(),
-                        enemy.getSpawnPosition(), null));
+                        enemy.getSpawnPosition()));
             }
         }
         world.explosions().forEach(explosion ->

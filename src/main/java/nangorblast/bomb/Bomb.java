@@ -1,7 +1,5 @@
 package nangorblast.bomb;
 
-import java.util.concurrent.atomic.AtomicLong;
-
 import nangorblast.explosion.Explosion;
 import nangorblast.map.MapGrid;
 import nangorblast.model.Direction;
@@ -13,8 +11,6 @@ import nangorblast.player.Player;
 
 public abstract class Bomb extends Entity implements Updatable {
     private static final double KICK_STEP_SECONDS = 0.07;
-    private static final AtomicLong NEXT_ID = new AtomicLong();
-    private final long id = NEXT_ID.incrementAndGet();
     protected final Player owner;
     protected final int blastRange;
     protected double fuseTime;
@@ -95,9 +91,6 @@ public abstract class Bomb extends Entity implements Updatable {
     }
 
     public int getBlastRange() { return blastRange; }
-    public long getId() { return id; }
-    public double getFuseSeconds() { return fuseTime; }
-    public Direction getKickDirection() { return kickDirection; }
 
     public abstract BombType type();
     public abstract int bossDamage();
