@@ -13,6 +13,14 @@ import org.junit.jupiter.api.Test;
 
 class GardenAssetTest {
     @Test
+    void jungleLobbyLoadsItsIllustrationWordmarkAndCustomFont() {
+        var assets = new DesktopAssetManager(true);
+        assertNotNull(assets.loadTexture(GardenHud.UI + "lobby.jpg"));
+        assertNotNull(assets.loadTexture(GardenHud.UI + "wordmark.png"));
+        assertNotNull(assets.loadFont(GardenHud.UI + "canopy.fnt").getCharSet().getCharacter('A'));
+    }
+
+    @Test
     void everyModelUsedByTheArenaLoadsFromTheDistributionResources() {
         var assets = new DesktopAssetManager(true);
         assets.registerLoader(GlbLoader.class, "glb");
