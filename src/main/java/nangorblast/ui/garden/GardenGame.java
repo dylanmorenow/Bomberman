@@ -123,7 +123,7 @@ public final class GardenGame extends SimpleApplication {
                     music.state());
         } else {
             rootNode.setCullHint(Spatial.CullHint.Inherit);
-            scene.update(frame, frame.state() == GameState.PLAYING ? tpf : 0);
+            scene.update(frame, frame.state() == GameState.PAUSED ? 0 : tpf);
             hud.play(frame, music.state());
             if (frame.state() == GameState.PLAYING) {
                 held.replaceAll((key, remaining) -> {
@@ -159,6 +159,7 @@ public final class GardenGame extends SimpleApplication {
             case "start" -> {
                 try {
                     engine.start();
+                    scene.reset();
                     engine.startLoop();
                     notice = "";
                 } catch (GameInitializationException failure) {
@@ -185,6 +186,9 @@ public final class GardenGame extends SimpleApplication {
         nextKey = key;
         try {
             controller.pollOnce();
+            if (key == InputKey.R && engine.getState() == GameState.PLAYING) {
+                scene.reset();
+            }
         } catch (IOException failure) {
             throw new IllegalStateException("Input GUI gagal", failure);
         } finally {
