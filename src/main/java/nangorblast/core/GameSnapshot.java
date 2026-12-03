@@ -19,19 +19,20 @@ import nangorblast.model.Position;
 public record GameSnapshot(GameState state, int seconds, int score, int width, int height,
                            Map<Position, Character> blocks, Position exit, boolean exitUnlocked,
                            List<Sprite> sprites, List<PlayerStatus> players, int enemiesLeft,
-                           BossStatus boss) {
-    public record Sprite(Position position, char symbol, Direction direction, Position enemySpawn) {
+                           BossStatus boss, long detonationCount) {
+    public record Sprite(Position position, char symbol, Direction direction, Position enemySpawn, BombVisual bomb) {
         public Sprite(Position position, char symbol, Direction direction) {
-            this(position, symbol, direction, null);
+            this(position, symbol, direction, null, null);
         }
     }
+    public record BombVisual(long id, float fuseSeconds, Direction kickDirection) { }
     public record PlayerStatus(int lives, int bombCapacity, int activeBombs, int blastRange,
                                BombType selectedBomb, boolean remoteUnlocked, boolean invulnerable) { }
     public record BossStatus(int health, int maxHealth, int phase, boolean vulnerable, BossState stage,
                              String attack, int vulnerableTenths) { }
 
     static GameSnapshot empty(GameState state, int seconds) {
-        return new GameSnapshot(state, seconds, 0, 0, 0, Map.of(), null, false, List.of(), List.of(), 0, null);
+        return new GameSnapshot(state, seconds, 0, 0, 0, Map.of(), null, false, List.of(), List.of(), 0, null, 0);
     }
 
     static GameSnapshot capture(GameState state, int seconds, GameSession session) {
@@ -46,7 +47,12 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
         }
         var sprites = new ArrayList<Sprite>();
         world.powerUps().forEach(item -> add(sprites, item, null));
-        world.bombs().forEach(bomb -> add(sprites, bomb, null));
+        for (var bomb : world.bombs()) {
+            if (bomb.isActive()) {
+                var visual = new BombVisual(bomb.getId(), (float) bomb.getFuseSeconds(), bomb.getKickDirection());
+                sprites.add(new Sprite(bomb.getPosition(), bomb.symbol(), null, null, visual));
+            }
+        }
         BossStatus bossStatus = null;
         for (var enemy : world.enemies()) {
             if (enemy instanceof Boss boss) {
@@ -60,7 +66,7 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
             }
             if (enemy.isActive()) {
                 sprites.add(new Sprite(enemy.getPosition(), enemy.symbol(), enemy.getDirection(),
-                        enemy.getSpawnPosition()));
+                        enemy.getSpawnPosition(), null));
             }
         }
         world.explosions().forEach(explosion ->
@@ -74,7 +80,7 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
         }
         return new GameSnapshot(state, seconds, session.score(), map.width(), map.height(),
                 Map.copyOf(blocks), map.exit(), session.exitUnlocked(), List.copyOf(sprites),
-                List.copyOf(players), world.enemies().size(), bossStatus);
+                List.copyOf(players), world.enemies().size(), bossStatus, world.detonationCount());
     }
 
     private static void add(List<Sprite> sprites, Entity entity, Direction direction) {

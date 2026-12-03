@@ -14,7 +14,9 @@ import com.jme3.math.Vector2f;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
+import com.jme3.scene.Spatial;
 import com.jme3.scene.VertexBuffer;
+import com.jme3.ui.Picture;
 
 import nangorblast.bomb.BombType;
 import nangorblast.core.GameSnapshot;
@@ -26,21 +28,24 @@ import nangorblast.ui.DracoPracticeHint;
 final class GardenHud {
     static final int WIDTH = 1120;
     static final int HEIGHT = 720;
-    private static final ColorRGBA INK = new ColorRGBA(0.031f, 0.074f, 0.052f, 0.96f);
-    private static final ColorRGBA BORDER = new ColorRGBA(0.20f, 0.29f, 0.16f, 1);
-    private static final ColorRGBA TEXT = new ColorRGBA(0.94f, 0.97f, 0.87f, 1);
-    private static final ColorRGBA MUTED = new ColorRGBA(0.70f, 0.81f, 0.76f, 1);
-    private static final ColorRGBA MINT = new ColorRGBA(0.65f, 0.94f, 0.64f, 1);
-    private static final ColorRGBA GOLD = new ColorRGBA(1f, 0.74f, 0.39f, 1);
-    private static final ColorRGBA PAPER = new ColorRGBA(0.94f, 0.91f, 0.80f, 1);
-    private static final ColorRGBA QUIET = new ColorRGBA(0.59f, 0.64f, 0.55f, 1);
-    private static final ColorRGBA HEART = new ColorRGBA(0.76f, 0.15f, 0.19f, 1);
+    static final String UI = "assets/green-garden/ui/";
+    private static final ColorRGBA INK = new ColorRGBA(0.018f, 0.052f, 0.044f, 1);
+    private static final ColorRGBA BORDER = new ColorRGBA(0.27f, 0.25f, 0.12f, 1);
+    private static final ColorRGBA TEXT = new ColorRGBA(0.97f, 0.91f, 0.73f, 1);
+    private static final ColorRGBA MUTED = new ColorRGBA(0.69f, 0.75f, 0.63f, 1);
+    private static final ColorRGBA MINT = new ColorRGBA(0.55f, 0.80f, 0.64f, 1);
+    private static final ColorRGBA GOLD = new ColorRGBA(0.96f, 0.68f, 0.27f, 1);
+    private static final ColorRGBA JADE = new ColorRGBA(0.045f, 0.13f, 0.105f, 1);
+    private static final ColorRGBA QUIET = new ColorRGBA(0.10f, 0.19f, 0.15f, 1);
+    private static final ColorRGBA HEART = new ColorRGBA(0.96f, 0.36f, 0.26f, 1);
     static final ColorRGBA P1 = new ColorRGBA(1f, 0.65f, 0.23f, 1);
     static final ColorRGBA P2 = new ColorRGBA(0.29f, 0.77f, 0.94f, 1);
     private static final List<InputKey> P1_SELECTION = List.of(InputKey.ONE, InputKey.TWO, InputKey.THREE);
     private static final List<InputKey> P2_SELECTION = List.of(InputKey.SEVEN, InputKey.EIGHT, InputKey.NINE);
 
     private final Node layer = new Node("HUD");
+    private final Picture backdrop = new Picture("Ilustrasi lobi");
+    private final Picture wordmark = new Picture("Nangor Blast");
     private final AssetManager assets;
     private final BitmapFont font;
     private final PlayMode mode;
@@ -52,8 +57,15 @@ final class GardenHud {
 
     GardenHud(AssetManager assets, Node parent, PlayMode mode) {
         this.assets = assets;
-        this.font = assets.loadFont("Interface/Fonts/Default.fnt");
+        this.font = assets.loadFont(UI + "canopy.fnt");
         this.mode = mode;
+        backdrop.setImage(assets, UI + "lobby.jpg", false);
+        backdrop.setLocalTranslation(0, 0, -4);
+        wordmark.setImage(assets, UI + "wordmark.png", true);
+        wordmark.setWidth(384);
+        wordmark.setHeight(188);
+        wordmark.setLocalTranslation(28, 421, 2);
+        parent.attachChild(backdrop);
         parent.attachChild(layer);
     }
 
@@ -63,16 +75,23 @@ final class GardenHud {
         offsetY = (height - HEIGHT * scale) / 2;
         layer.setLocalScale(scale);
         layer.setLocalTranslation(offsetX, offsetY, 0);
+        float coverWidth = Math.max(width, height * (1672f / 941));
+        float coverHeight = coverWidth * (941f / 1672);
+        backdrop.setWidth(coverWidth);
+        backdrop.setHeight(coverHeight);
+        backdrop.setLocalTranslation((width - coverWidth) / 2, (height - coverHeight) / 2, -4);
     }
 
-    void menu(boolean help, String notice) {
-        if (!redraw(List.of(help, notice))) {
+    void menu(boolean help, String notice, GardenMusic.State music) {
+        if (!redraw(List.of(help, notice, music))) {
             return;
         }
-        panel(30, 134, 390, help ? 482 : 412);
-        text(areaTitle(), 57, help ? 586 : 515, 18, MINT, 3);
-        text(help ? "How to Play" : "Nangor Blast", 55, help ? 548 : 476, 46, TEXT, 3);
+        backdrop.setCullHint(Spatial.CullHint.Inherit);
+        musicButton(music, 900, 646);
         if (help) {
+            panel(30, 127, 410, 485);
+            text("Panduan " + areaTitle(), 57, 584, 18, MINT, 3);
+            text("Cara main", 55, 545, 43, TEXT, 3);
             text(switch (mode) {
                 case COOP -> "Kalahkan Draco bersama-sama.";
                 case DRACO_PRACTICE -> "Mulai di dekat Draco.";
@@ -95,36 +114,38 @@ final class GardenHud {
             }
             button(57, 161, 336, 48, "[Esc] Kembali", "back", false);
         } else {
-            text("Kalahkan Draco. Temukan jalan keluar.", 57, 414, 17, MUTED, 3);
-            button(57, 325, 336, 51, "[1] Start Game", "start", true);
-            button(57, 261, 336, 51, "[2] How to Play", "help", false);
-            button(57, 197, 336, 51, "[3] Exit", "exit", false);
+            layer.attachChild(wordmark);
+            text(areaTitle(), 47, 389, 24, TEXT, 3);
+            button(45, 298, 301, 54, "[1] Mulai", "start", true);
+            button(45, 235, 301, 49, "[2] Cara main", "help", false);
+            button(45, 174, 301, 47, "[3] Keluar", "exit", false);
             // Pesan path dapat panjang. Batasi lebar agar tombol tetap terbaca.
             String message = notice.length() > 46 ? notice.substring(0, 43) + "..." : notice;
-            text(message, 57, 175, 15, GOLD, 3);
+            text(message, 47, 156, 17, GOLD, 3);
         }
     }
 
-    void play(GameSnapshot frame) {
+    void play(GameSnapshot frame, GardenMusic.State music) {
         var status = List.of(frame.state(), frame.seconds(), frame.score(), frame.players(), frame.enemiesLeft(),
-                java.util.Optional.ofNullable(frame.boss()), frame.exitUnlocked());
+                java.util.Optional.ofNullable(frame.boss()), frame.exitUnlocked(), music);
         if (!redraw(status)) {
             return;
         }
+        backdrop.setCullHint(Spatial.CullHint.Always);
         boolean coop = frame.players().size() == 2;
         float timerX = coop ? 367 : 459;
         float scoreX = coop ? 555 : 895;
-        card(timerX, 645, 174, 58, PAPER);
+        card(timerX, 645, 174, 58, JADE);
         float clockX = timerX + 28;
-        rounded(clockX - 11, 663, 22, 22, 11, INK, 2);
-        rounded(clockX - 8, 666, 16, 16, 8, PAPER, 3);
-        rounded(clockX - 1, 674, 2, 6, 1, INK, 4);
-        rounded(clockX, 673, 5, 2, 1, INK, 4);
+        rounded(clockX - 11, 663, 22, 22, 11, GOLD, 2);
+        rounded(clockX - 8, 666, 16, 16, 8, JADE, 3);
+        rounded(clockX - 1, 674, 2, 6, 1, GOLD, 4);
+        rounded(clockX, 673, 5, 2, 1, GOLD, 4);
         centered(String.format("%02d:%02d", frame.seconds() / 60, frame.seconds() % 60),
-                timerX + 105, 691, 36, frame.seconds() <= 30 ? HEART : INK, 3);
-        card(scoreX, 645, coop ? 187 : 209, 58, PAPER);
-        text("SKOR", scoreX + 16, 681, 14, INK, 3);
-        centered(String.format("%06d", frame.score()), scoreX + (coop ? 120 : 132), 689, 31, INK, 3);
+                timerX + 105, 691, 36, frame.seconds() <= 30 ? HEART : TEXT, 3);
+        card(scoreX, 645, coop ? 187 : 209, 58, JADE);
+        text("SKOR", scoreX + 16, 682, 17, MINT, 3);
+        centered(String.format("%06d", frame.score()), scoreX + (coop ? 120 : 132), 689, 31, GOLD, 3);
 
         for (int i = 0; i < frame.players().size(); i++) {
             var player = frame.players().get(i);
@@ -133,8 +154,8 @@ final class GardenHud {
         }
         objectives(frame, coop ? 376 : 421, coop ? 360 : 683);
         if (mode == PlayMode.DRACO_PRACTICE) {
-            card(367, 69, 386, 36, PAPER);
-            centered(DracoPracticeHint.text(frame.boss()), 560, 97, 16, INK, 3);
+            card(367, 69, 386, 36, JADE);
+            centered(DracoPracticeHint.text(frame.boss()), 560, 96, 18, TEXT, 3);
         }
         if (frame.state() != GameState.PLAYING) {
             panel(355, 230, 410, 263);
@@ -149,6 +170,7 @@ final class GardenHud {
                     : frame.state() + "   |   Skor akhir " + frame.score();
             text(summary, 385, 412, 20, GOLD, 3);
             if (frame.state() == GameState.PAUSED) {
+                musicButton(music, 549, 429);
                 button(385, 330, 350, 46, "[Esc] Lanjut", "pause", true);
             }
             button(385, 256, 163, 46, "[R] Ulang", "restart", frame.state() != GameState.PAUSED);
@@ -156,17 +178,25 @@ final class GardenHud {
         }
     }
 
+    private void musicButton(GardenMusic.State state, float x, float y) {
+        switch (state) {
+            case ON -> button(x, y, 202, 40, "[F2] Audio aktif", "music", false);
+            case OFF -> button(x, y, 202, 40, "[F2] Audio mati", "music", false);
+            case UNAVAILABLE -> text("Audio tidak tersedia", x + 9, y + 26, 16, MUTED, 3);
+        }
+    }
+
     private void playerStatus(GameSnapshot.PlayerStatus player, int index, float x) {
         ColorRGBA accent = index == 0 ? P1 : P2;
-        card(x, 645, 330, 58, PAPER);
-        rounded(x + 10, 656, 44, 36, 12, accent, 2);
+        card(x, 645, 330, 58, JADE);
+        rounded(x + 10, 656, 44, 36, 5, accent, 2);
         centered("P" + (index + 1), x + 32, 687, 21, INK, 3);
         for (int i = 0; i < 5; i++) {
             heart(x + 72 + i * 20, 675, i < player.lives() ? HEART : QUIET);
         }
-        text("BOM " + player.activeBombs() + "/" + player.bombCapacity(), x + 172, 687, 16, INK, 3);
+        text("BOM " + player.activeBombs() + "/" + player.bombCapacity(), x + 172, 689, 18, TEXT, 3);
         text("DAYA " + player.blastRange() + "/5"
-                + (player.invulnerable() ? "  KEBAL" : ""), x + 172, 669, 15, INK, 3);
+                + (player.invulnerable() ? "  KEBAL" : ""), x + 172, 669, 16, MINT, 3);
     }
 
     private void bombOptions(GameSnapshot.PlayerStatus player, int index, float x, boolean playing) {
@@ -176,7 +206,9 @@ final class GardenHud {
         for (int i = 0; i < types.length; i++) {
             BombType type = types[i];
             boolean unlocked = player.lives() > 0 && (type != BombType.REMOTE || player.remoteUnlocked());
-            ColorRGBA fill = unlocked ? (type == player.selectedBomb() ? accent : PAPER) : QUIET;
+            boolean selected = unlocked && type == player.selectedBomb();
+            ColorRGBA fill = unlocked ? (selected ? accent : JADE) : QUIET;
+            ColorRGBA textColor = selected ? INK : unlocked ? TEXT : MUTED;
             float left = x + i * 120;
             card(left, 17, 113, 45, fill);
             rounded(left + 8, 28, 23, 23, 11, INK, 2);
@@ -184,15 +216,15 @@ final class GardenHud {
             if (unlocked || type != BombType.REMOTE) {
                 rounded(left + 38, 35, 10, 10, 5, unlocked ? bombColor(type) : BORDER, 2);
             } else {
-                rounded(left + 39, 37, 8, 10, 4, INK, 2);
+                rounded(left + 39, 37, 8, 10, 4, MUTED, 2);
                 rounded(left + 41, 38, 4, 7, 2, QUIET, 3);
-                rounded(left + 37, 34, 12, 8, 2, INK, 4);
+                rounded(left + 37, 34, 12, 8, 2, MUTED, 4);
             }
             text(switch (type) {
                 case NORMAL -> "Normal";
                 case PUMPED -> "Pumped";
                 case REMOTE -> "Remote";
-            }, left + 54, 49, 15, INK, 3);
+            }, left + 53, 48, 15, textColor, 3);
             if (playing && unlocked) {
                 buttons.add(new Button(left, 17, 113, 45, keys.get(i).name()));
             }
@@ -201,20 +233,21 @@ final class GardenHud {
 
     private void objectives(GameSnapshot frame, float x, float width) {
         float slot = width / 3;
-        card(x, 17, width, 45, PAPER);
+        card(x, 17, width, 45, JADE);
         int normalEnemies = frame.enemiesLeft() - (frame.boss() == null ? 0 : 1);
-        centered(normalEnemies + " musuh", x + slot / 2, 50, 17, INK, 3);
+        centered(normalEnemies + " musuh", x + slot / 2, 48, 19, TEXT, 3);
         if (frame.boss() == null) {
-            centered("Draco kalah", x + slot * 1.5f, 50, 16, INK, 3);
+            centered("Draco kalah", x + slot * 1.5f, 48, 17, MINT, 3);
         } else {
             var boss = frame.boss();
             centered("Draco " + boss.health() + "/" + boss.maxHealth(),
-                    x + slot * 1.5f, 53, 16, boss.vulnerable() ? HEART : INK, 3);
+                    x + slot * 1.5f, 52, 17, boss.vulnerable() ? HEART : TEXT, 3);
             rounded(x + slot + 10, 28, slot - 20, 4, 2, QUIET, 2);
             rounded(x + slot + 10, 28, (slot - 20) * boss.health() / boss.maxHealth(),
-                    4, 2, boss.vulnerable() ? HEART : BORDER, 3);
+                    4, 2, boss.vulnerable() ? HEART : GOLD, 3);
         }
-        centered(frame.exitUnlocked() ? "Exit buka" : "Exit terkunci", x + slot * 2.5f, 50, 16, INK, 3);
+        centered(frame.exitUnlocked() ? "Exit buka" : "Exit terkunci",
+                x + slot * 2.5f, 48, 15, frame.exitUnlocked() ? MINT : MUTED, 3);
     }
 
     static ColorRGBA bombColor(BombType type) {
@@ -251,8 +284,9 @@ final class GardenHud {
     }
 
     private void card(float x, float y, float width, float height, ColorRGBA fill) {
-        rounded(x, y - 4, width, height + 4, 18, INK, 0);
-        rounded(x + 3, y + 3, width - 6, height - 6, 15, fill, 1);
+        rounded(x, y - 3, width, height + 3, 9, INK, 0);
+        rounded(x, y, width, height, 8, BORDER, 0.5f);
+        rounded(x + 2, y + 2, width - 4, height - 4, 6, fill, 1);
     }
 
     private void panel(float x, float y, float width, float height) {
@@ -261,8 +295,10 @@ final class GardenHud {
     }
 
     private void button(float x, float y, float width, float height, String caption, String action, boolean primary) {
-        rounded(x, y, width, height, 13, primary ? MINT : BORDER, 2);
-        text(caption, x + 16, y + height - 14, 19, primary ? INK : TEXT, 3);
+        rounded(x, y - 3, width, height + 3, 8, INK, 1);
+        rounded(x, y, width, height, 7, primary ? TEXT : BORDER, 2);
+        rounded(x + 2, y + 2, width - 4, height - 4, 5, primary ? GOLD : JADE, 3);
+        text(caption, x + 17, y + (height + 26) / 2, 23, primary ? INK : TEXT, 4);
         buttons.add(new Button(x, y, width, height, action));
     }
 

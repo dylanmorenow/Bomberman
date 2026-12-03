@@ -13,6 +13,24 @@ import org.junit.jupiter.api.Test;
 
 class GardenAssetTest {
     @Test
+    void dracoHasAnIndependentClipForEachAttackAndRecovery() {
+        var assets = new DesktopAssetManager(true);
+        assets.registerLoader(GlbLoader.class, "glb");
+        var draco = assets.loadModel(GardenScene.ASSETS + "draco.glb");
+        var composer = GardenDraco.findAnimation(draco);
+        assertEquals(Set.of("Idle", "Warning", "Bite", "Breath", "Gust", "Swoop", "Recover", "Fall"),
+                Set.copyOf(composer.getAnimClipsNames()));
+    }
+
+    @Test
+    void jungleLobbyLoadsItsIllustrationWordmarkAndCustomFont() {
+        var assets = new DesktopAssetManager(true);
+        assertNotNull(assets.loadTexture(GardenHud.UI + "lobby.jpg"));
+        assertNotNull(assets.loadTexture(GardenHud.UI + "wordmark.png"));
+        assertNotNull(assets.loadFont(GardenHud.UI + "canopy.fnt").getCharSet().getCharacter('A'));
+    }
+
+    @Test
     void everyModelUsedByTheArenaLoadsFromTheDistributionResources() {
         var assets = new DesktopAssetManager(true);
         assets.registerLoader(GlbLoader.class, "glb");
