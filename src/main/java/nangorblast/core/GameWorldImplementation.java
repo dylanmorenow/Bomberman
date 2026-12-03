@@ -29,7 +29,6 @@ public final class GameWorldImplementation implements GameWorld {
     private final EntityRegistry<Explosion> explosions = new EntityRegistry<>();
     private final EntityRegistry<PowerUp> powerUps = new EntityRegistry<>();
     private final IntConsumer scoreAdder;
-    private long detonationCount;
 
     /** Perubahan skor diteruskan ke sesi yang memiliki world. */
     public GameWorldImplementation(MapGrid map, List<Player> players,
@@ -97,14 +96,7 @@ public final class GameWorldImplementation implements GameWorld {
 
     @Override
     public void addExplosion(Explosion explosion) {
-        withLock(() -> {
-            explosions.add(explosion);
-            detonationCount++;
-        });
-    }
-
-    long detonationCount() {
-        return detonationCount;
+        withLock(() -> explosions.add(explosion));
     }
 
     @Override

@@ -1,7 +1,6 @@
 package nangorblast.ui.garden;
 
 import java.io.IOException;
-import java.util.EnumMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -10,41 +9,23 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
-import nangorblast.core.GameSnapshot;
-import nangorblast.model.GameState;
-import nangorblast.ui.garden.GardenSoundEvents.Cue;
-
-/** Musik dan efek suara GUI. Setiap klip dibuka sekali agar aksi tidak menunggu I/O. */
+/** Memutar satu loop dari resource GUI dan melepas perangkat audio saat jendela ditutup. */
 final class GardenMusic implements AutoCloseable {
     private static final Logger LOG = Logger.getLogger(GardenMusic.class.getName());
-    private static final String AUDIO = "/assets/green-garden/audio/";
+    private static final String THEME = "/assets/green-garden/audio/garden-loop.wav";
 
     enum State { ON, OFF, UNAVAILABLE }
 
-    private final Clip lobby;
-    private final Clip arena;
-    private final EnumMap<Cue, Clip> effects = new EnumMap<>(Cue.class);
-    private Clip activeMusic;
-    private GameSnapshot previous;
+    private final Clip clip;
     private boolean enabled = true;
-    private boolean alternateStep;
-    private boolean effectsSilent = true;
+    private boolean playing;
 
     GardenMusic() {
-        lobby = openClip("jungle-lobby");
-        arena = openClip("jungle-arena");
-        if (lobby != null || arena != null) {
-            for (Cue cue : Cue.values()) {
-                Clip clip = openClip(cue.file);
-                if (clip != null) {
-                    effects.put(cue, clip);
-                }
-            }
-        }
+        clip = openTheme();
     }
 
     State state() {
-        if (lobby == null && arena == null) {
+        if (clip == null) {
             return State.UNAVAILABLE;
         }
         return enabled ? State.ON : State.OFF;
@@ -54,64 +35,32 @@ final class GardenMusic implements AutoCloseable {
         enabled = !enabled;
     }
 
-    void update(GameSnapshot frame) {
-        Clip nextMusic = enabled ? switch (frame.state()) {
-            case MENU -> lobby;
-            case PLAYING -> arena;
-            default -> null;
-        } : null;
-        if (activeMusic != nextMusic) {
-            if (activeMusic != null) {
-                activeMusic.stop();
-                if (frame.state() != GameState.PAUSED && enabled) {
-                    activeMusic.setFramePosition(0);
-                }
-            }
-            activeMusic = nextMusic;
-            if (activeMusic != null) {
-                activeMusic.loop(Clip.LOOP_CONTINUOUSLY);
-            }
+    void update(boolean active) {
+        boolean shouldPlay = active && enabled;
+        if (clip == null || shouldPlay == playing) {
+            return;
         }
-        boolean silent = !enabled || frame.state() == GameState.PAUSED || frame.state() == GameState.MENU;
-        if (silent && !effectsSilent) {
-            effects.values().forEach(Clip::stop);
-        } else if (!silent && !effects.isEmpty()) {
-            GardenSoundEvents.between(previous, frame).forEach(this::play);
-        }
-        effectsSilent = silent;
-        previous = frame;
-    }
-
-    private void play(Cue cue) {
-        if (cue == Cue.STEP) {
-            alternateStep = !alternateStep;
-            cue = alternateStep ? Cue.STEP : Cue.STEP_ALT;
-        }
-        Clip clip = effects.get(cue);
-        if (clip != null) {
+        if (shouldPlay) {
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
+        } else {
             clip.stop();
-            clip.setFramePosition(0);
-            clip.start();
         }
+        playing = shouldPlay;
     }
 
     @Override
     public void close() {
-        effects.values().forEach(Clip::close);
-        if (lobby != null) {
-            lobby.close();
-        }
-        if (arena != null) {
-            arena.close();
+        if (clip != null) {
+            clip.close();
         }
     }
 
-    private static Clip openClip(String file) {
+    private static Clip openTheme() {
         Clip candidate = null;
         try {
-            var theme = GardenMusic.class.getResource(AUDIO + file + ".wav");
+            var theme = GardenMusic.class.getResource(THEME);
             if (theme == null) {
-                throw new IOException("Resource audio hilang: " + file);
+                throw new IOException("Resource musik Green Garden hilang");
             }
             try (var audio = AudioSystem.getAudioInputStream(theme)) {
                 candidate = AudioSystem.getClip();
@@ -123,7 +72,7 @@ final class GardenMusic implements AutoCloseable {
             if (candidate != null) {
                 candidate.close();
             }
-            LOG.log(Level.INFO, "Audio Green Garden tidak dapat dibuka: " + file, failure);
+            LOG.log(Level.INFO, "Musik Green Garden tidak dapat diputar", failure);
             return null;
         }
     }

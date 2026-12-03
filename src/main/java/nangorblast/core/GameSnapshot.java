@@ -19,7 +19,7 @@ import nangorblast.model.Position;
 public record GameSnapshot(GameState state, int seconds, int score, int width, int height,
                            Map<Position, Character> blocks, Position exit, boolean exitUnlocked,
                            List<Sprite> sprites, List<PlayerStatus> players, int enemiesLeft,
-                           BossStatus boss, long detonationCount) {
+                           BossStatus boss) {
     public record Sprite(Position position, char symbol, Direction direction, Position enemySpawn) {
         public Sprite(Position position, char symbol, Direction direction) {
             this(position, symbol, direction, null);
@@ -31,7 +31,7 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
                              String attack, int vulnerableTenths) { }
 
     static GameSnapshot empty(GameState state, int seconds) {
-        return new GameSnapshot(state, seconds, 0, 0, 0, Map.of(), null, false, List.of(), List.of(), 0, null, 0);
+        return new GameSnapshot(state, seconds, 0, 0, 0, Map.of(), null, false, List.of(), List.of(), 0, null);
     }
 
     static GameSnapshot capture(GameState state, int seconds, GameSession session) {
@@ -74,7 +74,7 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
         }
         return new GameSnapshot(state, seconds, session.score(), map.width(), map.height(),
                 Map.copyOf(blocks), map.exit(), session.exitUnlocked(), List.copyOf(sprites),
-                List.copyOf(players), world.enemies().size(), bossStatus, world.detonationCount());
+                List.copyOf(players), world.enemies().size(), bossStatus);
     }
 
     private static void add(List<Sprite> sprites, Entity entity, Direction direction) {
