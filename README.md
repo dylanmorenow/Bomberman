@@ -64,6 +64,9 @@ Remote sampai power-up diambil. Mode ini membutuhkan desktop dengan dukungan Ope
 Lobi dan arena memiliki musik jungle yang berbeda. Langkah, penempatan dan
 ledakan bom, power-up, serta setiap serangan Draco punya efek suara. Tekan
 **F2** atau klik tombol Audio di menu awal atau menu jeda untuk membisukan suara.
+Draco melayang dan bertanda **Kebal** saat terlindung. Saat ia mendarat, cari
+label **Rentan** dan lingkar hijau. Hitung mundur di panel Draco menunjukkan
+berapa lama ledakan masih bisa melukainya.
 
 ```bat
 build\install\nangor-blast\bin\nangor-blast.bat --gui

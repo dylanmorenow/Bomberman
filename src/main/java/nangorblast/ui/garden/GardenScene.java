@@ -197,7 +197,7 @@ final class GardenScene {
             Node body = model(MODELS.get(symbol));
             node.attachChild(body);
             if (symbol == 'B') {
-                visual.draco = new GardenDraco(body);
+                visual.draco = new GardenDraco(assets, node, body);
             } else if (sprite.bomb() != null && symbol != '@') {
                 visual.fuse = effects.fuse();
                 node.attachChild(visual.fuse);
