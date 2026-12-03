@@ -180,8 +180,8 @@ final class GardenHud {
 
     private void musicButton(GardenMusic.State state, float x, float y) {
         switch (state) {
-            case ON -> button(x, y, 202, 40, "[F2] Musik aktif", "music", false);
-            case OFF -> button(x, y, 202, 40, "[F2] Musik mati", "music", false);
+            case ON -> button(x, y, 202, 40, "[F2] Audio aktif", "music", false);
+            case OFF -> button(x, y, 202, 40, "[F2] Audio mati", "music", false);
             case UNAVAILABLE -> text("Audio tidak tersedia", x + 9, y + 26, 16, MUTED, 3);
         }
     }
