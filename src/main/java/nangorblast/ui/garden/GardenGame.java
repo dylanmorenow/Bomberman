@@ -116,7 +116,7 @@ public final class GardenGame extends SimpleApplication {
     @Override
     public void simpleUpdate(float tpf) {
         GameSnapshot frame = engine.snapshot();
-        music.update(frame.state() == GameState.MENU || frame.state() == GameState.PLAYING);
+        music.update(frame);
         if (frame.state() == GameState.MENU) {
             rootNode.setCullHint(Spatial.CullHint.Always);
             hud.menu(help, engine.getFailureMessage().orElse(controller.getFailureMessage().orElse(notice)),
