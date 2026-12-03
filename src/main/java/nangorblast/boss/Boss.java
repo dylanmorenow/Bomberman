@@ -35,7 +35,7 @@ public abstract class Boss extends Enemy {
     protected final List<AttackPattern> availablePatterns = new ArrayList<>();
     protected AttackPattern currentPattern;
     protected AttackPattern lastPattern;
-    protected BossState bossState = BossState.COOLDOWN;
+    private BossBehaviorState behaviorState = CooldownState.INSTANCE;
     protected double stateTimer;
     protected double vulnerableTimer;
     protected boolean vulnerable;
@@ -74,17 +74,17 @@ public abstract class Boss extends Enemy {
     public boolean isWithinBossArea(Position pos) { return bossArea.isEmpty() || bossArea.contains(pos); }
     public int getMaxHealth() { return maxHealth; }
     public int getCurrentPhase() { return currentPhase; }
-    public BossState getBossState() { return bossState; }
+    public BossState getBossState() { return behaviorState.kind(); }
     public AttackPattern getCurrentPattern() { return currentPattern; }
     public AttackPattern getLastPattern() { return lastPattern; }
     public List<AttackPattern> getAvailablePatterns() { return List.copyOf(availablePatterns); }
 
     public Set<Position> getWarningTiles() {
-        return bossState == BossState.WARNING ? lockedTargetTiles : Set.of();
+        return getBossState() == BossState.WARNING ? lockedTargetTiles : Set.of();
     }
 
     public Set<Position> getActiveTiles() {
-        return bossState == BossState.ATTACKING ? lockedTargetTiles : Set.of();
+        return getBossState() == BossState.ATTACKING ? lockedTargetTiles : Set.of();
     }
 
     public boolean isVulnerable() {
@@ -106,37 +106,32 @@ public abstract class Boss extends Enemy {
             throw new IllegalArgumentException("Delta-time tidak valid");
         }
         Objects.requireNonNull(world);
-        if (!isAlive() || bossState == BossState.DEFEATED) {
+        if (!isAlive() || getBossState() == BossState.DEFEATED) {
             return;
         }
 
         checkContactDamage(world);
+        behaviorState.update(this, dtSeconds, world);
+    }
 
-        switch (bossState) {
-            case COOLDOWN -> updateCooldown(dtSeconds, world);
-            case WARNING -> updateWarning(dtSeconds, world);
-            case ATTACKING -> updateAttacking(dtSeconds, world);
-            case DEFEATED -> {}
+    void tickVulnerability(double dt) {
+        if (!vulnerable) {
+            return;
+        }
+        vulnerableTimer -= dt;
+        if (vulnerableTimer <= EPS) {
+            vulnerable = false;
+            vulnerableTimer = 0.0;
+            log.debug("{} tidak lagi rentan", getClass().getSimpleName());
         }
     }
 
-    private void updateCooldown(double dt, GameWorld world) {
-        if (vulnerable) {
-            vulnerableTimer -= dt;
-            if (vulnerableTimer <= EPS) {
-                vulnerable = false;
-                vulnerableTimer = 0.0;
-                log.debug("{} tidak lagi rentan", getClass().getSimpleName());
-            }
-        }
-
+    boolean consumeStateTimer(double dt) {
         stateTimer -= dt;
-        if (stateTimer <= EPS) {
-            beginNextAttack(world);
-        }
+        return stateTimer <= EPS;
     }
 
-    private void beginNextAttack(GameWorld world) {
+    void beginNextAttack(GameWorld world) {
         AttackPattern chosen = selectNextPattern(world);
         if (chosen == null) {
             stateTimer = RETRY_DELAY;
@@ -153,7 +148,7 @@ public abstract class Boss extends Enemy {
         chosen.resolveDirection(this, world).ifPresent(this::setDirection);
         lockedTargetTiles = Collections.unmodifiableSet(new LinkedHashSet<>(tiles));
         currentPattern = chosen;
-        bossState = BossState.WARNING;
+        behaviorState = WarningState.INSTANCE;
         stateTimer = WARNING_DURATION;
         vulnerable = false;
         vulnerableTimer = 0.0;
@@ -162,30 +157,22 @@ public abstract class Boss extends Enemy {
                 getClass().getSimpleName(), chosen, currentPhase, direction, lockedTargetTiles.size());
     }
 
-    private void updateWarning(double dt, GameWorld world) {
-        stateTimer -= dt;
-        if (stateTimer <= EPS) {
-            hitPlayersThisAttack.clear();
-            bossState = BossState.ATTACKING;
-            stateTimer = currentPattern.durationSeconds(currentPhase);
-            currentPattern.onAttackStart(this, world, lockedTargetTiles);
-            log.info("{} ATTACKING: {} ({}s)", getClass().getSimpleName(), currentPattern, stateTimer);
-            applyAttackDamage(world);
-        }
+    void startLockedAttack(GameWorld world) {
+        hitPlayersThisAttack.clear();
+        behaviorState = AttackingState.INSTANCE;
+        stateTimer = currentPattern.durationSeconds(currentPhase);
+        currentPattern.onAttackStart(this, world, lockedTargetTiles);
+        log.info("{} ATTACKING: {} ({}s)", getClass().getSimpleName(), currentPattern, stateTimer);
+        applyAttackDamage(world);
     }
 
-    private void updateAttacking(double dt, GameWorld world) {
+    void tickCurrentAttack(double dt, GameWorld world) {
         currentPattern.onAttackTick(this, world, lockedTargetTiles, dt);
         applyAttackDamage(world);
         checkContactDamage(world);
-
-        stateTimer -= dt;
-        if (stateTimer <= EPS) {
-            finishAttack();
-        }
     }
 
-    private void finishAttack() {
+    void finishAttack() {
         AttackPattern finished = currentPattern;
         boolean opensWindow = finished.makesVulnerable();
 
@@ -193,7 +180,7 @@ public abstract class Boss extends Enemy {
         currentPattern = null;
         lockedTargetTiles = Set.of();
         hitPlayersThisAttack.clear();
-        bossState = BossState.COOLDOWN;
+        behaviorState = CooldownState.INSTANCE;
         stateTimer = COOLDOWN_DURATION;
         vulnerable = opensWindow;
         vulnerableTimer = opensWindow ? VULNERABLE_DURATION : 0.0;
@@ -240,7 +227,7 @@ public abstract class Boss extends Enemy {
         log.info("{} kena {} damage ({}), HP={}/{}", getClass().getSimpleName(), amount, source, health, maxHealth);
         checkPhaseTransition();
         if (health == 0) {
-            bossState = BossState.DEFEATED;
+            behaviorState = DefeatedState.INSTANCE;
             vulnerable = false;
             vulnerableTimer = 0.0;
             currentPattern = null;
