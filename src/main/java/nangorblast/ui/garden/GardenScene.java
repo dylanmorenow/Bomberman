@@ -21,7 +21,6 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Box;
-import com.jme3.scene.shape.Torus;
 import com.jme3.scene.plugins.gltf.GlbLoader;
 import com.jme3.shadow.DirectionalLightShadowRenderer;
 import com.jme3.shadow.EdgeFilteringMode;
@@ -42,14 +41,14 @@ final class GardenScene {
             Map.entry('!', "warning-tile"), Map.entry('*', "explosion-tile"),
             Map.entry('^', "explosion-tile"), Map.entry('~', "gust-tile"));
     static final String ASSETS = "assets/green-garden/3d/";
-    private static final Set<String> FOOT_ANCHORED_MODELS = Set.of("draco", "enemy-patrol", "enemy-chase");
+    private static final Set<String> FOOT_ANCHORED_MODELS = Set.of("deeper", "draco", "enemy-patrol", "enemy-chase");
     private final Node board = new Node("Green Garden");
     private final Node terrain = new Node("Terrain");
     private final Node actors = new Node("Actors");
     private final AssetManager assets;
     private final Map<String, Node> models = new HashMap<>();
     private final Map<Position, Spatial> blocks = new HashMap<>();
-    private final Map<ActorKey, Spatial> sprites = new HashMap<>();
+    private final Map<ActorKey, ActorVisual> sprites = new HashMap<>();
     private final Node exit = new Node("Exit");
     private final Spatial lock;
     private final Camera camera;
@@ -108,63 +107,81 @@ final class GardenScene {
         var seen = new HashSet<ActorKey>();
         for (var sprite : frame.sprites()) {
             char symbol = sprite.symbol();
-            boolean soloModel = symbol == 'P' || symbol == '2' || symbol == 'B';
-            ActorKey key = new ActorKey(symbol, soloModel ? null : sprite.position());
+            int player = symbol == 'P' ? 0 : symbol == '2' ? 1 : -1;
+            Position identity = sprite.enemySpawn() == null ? sprite.position() : sprite.enemySpawn();
+            ActorKey key = new ActorKey(symbol, player >= 0 ? null : identity);
             if (!seen.add(key)) {
                 continue;
             }
-            Spatial visual = sprites.computeIfAbsent(key,
-                    ignored -> actor(symbol, sprite.position()));
-            updateSprite(visual, sprite, frame, tpf);
+            ActorVisual visual = sprites.computeIfAbsent(key,
+                    ignored -> actor(sprite, player, frame.players().size() > 1));
+            updateSprite(visual, sprite, frame, player, tpf);
         }
         sprites.entrySet().removeIf(entry -> {
             if (seen.contains(entry.getKey())) {
                 return false;
             }
-            entry.getValue().removeFromParent();
+            entry.getValue().node().removeFromParent();
             return true;
         });
     }
 
-    private Spatial actor(char symbol, Position tile) {
-        Node visual = place(actors, MODELS.get(symbol), tile);
-        if (symbol == '2') {
-            var marker = new Geometry("Player 2 marker", new Torus(28, 8, 0.018f, 0.31f));
-            var material = new Material(assets, "Common/MatDefs/Misc/Unshaded.j3md");
-            material.setColor("Color", new ColorRGBA(0.39f, 0.84f, 1f, 1f));
-            marker.setMaterial(material);
-            marker.rotate(FastMath.HALF_PI, 0, 0);
-            marker.setShadowMode(RenderQueue.ShadowMode.Off);
-            visual.attachChild(marker);
+    private ActorVisual actor(GameSnapshot.Sprite sprite, int player, boolean coop) {
+        Position tile = sprite.position();
+        if (player < 0) {
+            return new ActorVisual(place(actors, MODELS.get(sprite.symbol()), tile), null);
         }
-        return visual;
+        var avatar = new GardenAvatar(assets, model("deeper"), this::model, player, coop);
+        avatar.root().setLocalTranslation(tile.x(), 0.025f, tile.y());
+        actors.attachChild(avatar.root());
+        return new ActorVisual(avatar.root(), avatar);
     }
 
-    private void updateSprite(Spatial visual, GameSnapshot.Sprite sprite, GameSnapshot frame, float tpf) {
+    private void updateSprite(ActorVisual actor, GameSnapshot.Sprite sprite, GameSnapshot frame, int player, float tpf) {
+        Node visual = actor.node();
         float lift = 0.025f;
         float yaw = yaw(sprite.direction());
+        Vector3f position = visual.getLocalTranslation();
+        float dx = sprite.position().x() - position.x;
+        float dz = sprite.position().y() - position.z;
+        float gap = dx * dx + dz * dz;
+        boolean moving = gap > 0.0025f && gap < 2.5f;
+        if (gap < 2.5f && gap > 0.0001f) {
+            // Bahkan saat frame lambat, sisakan langkah agar perpindahan tidak melompat satu tile.
+            float step = Math.min(tpf * 15, 0.55f);
+            dx = position.x + dx * step;
+            dz = position.z + dz * step;
+        } else {
+            dx = sprite.position().x();
+            dz = sprite.position().y();
+        }
         if ("+fsrh".indexOf(sprite.symbol()) >= 0) {
             lift = 0.095f + 0.055f * FastMath.sin(elapsed * 3.6f);
             yaw = elapsed * 1.3f;
+        } else if (sprite.enemySpawn() != null && sprite.symbol() != 'B') {
+            lift += (moving ? 0.13f : 0.045f) * Math.abs(FastMath.sin(elapsed * (moving ? 13 : 5)));
         }
-        var target = new Vector3f(sprite.position().x(), lift, sprite.position().y());
-        if (visual.getLocalTranslation().distanceSquared(target) < 1.3f) {
-            target = visual.getLocalTranslation().clone().interpolateLocal(target, Math.min(tpf * 13, 1));
+        visual.setLocalTranslation(dx, lift, dz);
+        if (actor.avatar() != null) {
+            actor.avatar().update(yaw, moving, frame.players().get(player), elapsed, tpf);
+            return;
         }
-        visual.setLocalTranslation(target);
+        float pitch = 0;
         if (sprite.symbol() == 'B' && frame.boss() != null && frame.boss().vulnerable()) {
-            lift = 0.89f + 0.055f * FastMath.sin(elapsed * 17);
-            visual.setLocalScale(lift);
+            visual.setLocalScale(0.89f + 0.055f * FastMath.sin(elapsed * 17));
         } else if (sprite.symbol() == '!') {
             visual.setLocalScale(0.94f + 0.06f * FastMath.sin(elapsed * 14));
         } else {
             visual.setLocalScale(1);
+            if (sprite.symbol() == 'B' && frame.boss() != null) {
+                pitch = switch (frame.boss().stage()) {
+                    case WARNING -> -0.08f + 0.025f * FastMath.sin(elapsed * 12);
+                    case ATTACKING -> 0.12f;
+                    default -> 0;
+                };
+            }
         }
-        int player = sprite.symbol() == 'P' ? 0 : sprite.symbol() == '2' ? 1 : -1;
-        boolean flicker = player >= 0 && frame.players().get(player).invulnerable()
-                && ((int) (elapsed * 12) & 1) == 0;
-        visual.setCullHint(flicker ? Spatial.CullHint.Always : Spatial.CullHint.Inherit);
-        visual.setLocalRotation(new Quaternion().fromAngleAxis(yaw, Vector3f.UNIT_Y));
+        visual.setLocalRotation(new Quaternion().fromAngles(pitch, yaw, 0));
     }
 
     private static float yaw(Direction direction) {
@@ -249,4 +266,5 @@ final class GardenScene {
     }
 
     private record ActorKey(char symbol, Position tile) { }
+    private record ActorVisual(Node node, GardenAvatar avatar) { }
 }

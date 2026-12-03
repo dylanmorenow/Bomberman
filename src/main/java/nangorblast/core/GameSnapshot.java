@@ -20,7 +20,11 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
                            Map<Position, Character> blocks, Position exit, boolean exitUnlocked,
                            List<Sprite> sprites, List<PlayerStatus> players, int enemiesLeft,
                            BossStatus boss) {
-    public record Sprite(Position position, char symbol, Direction direction) { }
+    public record Sprite(Position position, char symbol, Direction direction, Position enemySpawn) {
+        public Sprite(Position position, char symbol, Direction direction) {
+            this(position, symbol, direction, null);
+        }
+    }
     public record PlayerStatus(int lives, int bombCapacity, int activeBombs, int blastRange,
                                BombType selectedBomb, boolean remoteUnlocked, boolean invulnerable) { }
     public record BossStatus(int health, int maxHealth, int phase, boolean vulnerable, BossState stage,
@@ -54,7 +58,10 @@ public record GameSnapshot(GameState state, int seconds, int score, int width, i
                         boss.isVulnerable(), boss.getBossState(), attack == null ? "" : attack.toString(),
                         (int) Math.ceil(boss.getVulnerableSeconds() * 10));
             }
-            add(sprites, enemy, enemy.getDirection());
+            if (enemy.isActive()) {
+                sprites.add(new Sprite(enemy.getPosition(), enemy.symbol(), enemy.getDirection(),
+                        enemy.getSpawnPosition()));
+            }
         }
         world.explosions().forEach(explosion ->
                 explosion.tiles().forEach(tile -> sprites.add(new Sprite(tile, '*', null))));

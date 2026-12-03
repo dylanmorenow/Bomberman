@@ -58,7 +58,9 @@ Ambil `r` untuk membuka Remote Bomb. Pumped Bomb menghancurkan Reinforced Block
 Swoop. Pintu keluar terbuka setelah kelima Normal Enemy dan Draco dikalahkan.
 
 Tambahkan `--gui` untuk membuka arena 3D dengan model Green Garden dan kontrol
-yang sama. Mode ini membutuhkan desktop dengan dukungan OpenGL.
+yang sama. Klik kartu bom di bawah arena atau gunakan tombol angka. Kartu aktif
+dan bom yang dibawa Deeper menunjukkan pilihan saat ini. Ikon gembok menandai
+Remote sampai power-up diambil. Mode ini membutuhkan desktop dengan dukungan OpenGL.
 
 ```bat
 build\install\nangor-blast\bin\nangor-blast.bat --gui
@@ -67,7 +69,8 @@ build\install\nangor-blast\bin\nangor-blast.bat --gui
 Tambahkan `--coop` untuk dua pemain di satu keyboard, di CLI atau GUI. P2 memakai
 panah untuk gerak, Enter untuk memasang bom, 7/8/9 untuk memilih jenis, dan 0
 untuk detonasi. Nyawa, kapasitas, dan power-up berlaku per pemain. Tim berbagi
-skor dan waktu. Setelah Draco kalah, satu pemain yang masih hidup harus mencapai
+skor dan waktu. Di GUI, P1 berwarna emas dan P2 biru, dengan label di atas
+avatar serta pilihan bom masing-masing. Setelah Draco kalah, satu pemain yang masih hidup harus mencapai
 pintu keluar. Ledakan bisa mengenai kedua pemain.
 
 Gunakan `--edit FILE` untuk membuka Map Maker dari terminal. Jika file belum

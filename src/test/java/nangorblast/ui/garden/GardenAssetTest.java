@@ -1,6 +1,8 @@
 package nangorblast.ui.garden;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -21,5 +23,20 @@ class GardenAssetTest {
             spatial.updateGeometricState();
             assertNotNull(spatial.getWorldBound(), model);
         }
+    }
+
+    @Test
+    void coopAvatarsCanPlayDifferentClipsOnTheSameModel() {
+        var assets = new DesktopAssetManager(true);
+        assets.registerLoader(GlbLoader.class, "glb");
+        var model = assets.loadModel(GardenScene.ASSETS + "deeper.glb");
+        var p1 = GardenAvatar.findAnimation(model.clone(false));
+        var p2 = GardenAvatar.findAnimation(model.clone(false));
+        assertNotSame(p1, p2);
+        assertNotSame(p1.action("Walk"), p2.action("Walk"));
+        p1.setCurrentAction("Walk");
+        p2.setCurrentAction("Idle");
+        assertEquals(p1.action("Walk"), p1.getCurrentAction());
+        assertEquals(p2.action("Idle"), p2.getCurrentAction());
     }
 }
