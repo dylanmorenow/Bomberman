@@ -151,6 +151,8 @@ public final class GardenGame extends SimpleApplication {
 
     private void click(String action) {
         switch (action) {
+            case "ONE", "TWO", "THREE", "SEVEN", "EIGHT", "NINE" ->
+                    dispatch(InputKey.valueOf(action));
             case "start" -> {
                 try {
                     engine.start();
