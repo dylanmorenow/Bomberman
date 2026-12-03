@@ -61,6 +61,8 @@ Tambahkan `--gui` untuk membuka arena 3D dengan model Green Garden dan kontrol
 yang sama. Klik kartu bom di bawah arena atau gunakan tombol angka. Kartu aktif
 dan bom yang dibawa Deeper menunjukkan pilihan saat ini. Ikon gembok menandai
 Remote sampai power-up diambil. Mode ini membutuhkan desktop dengan dukungan OpenGL.
+Tekan **F2** untuk mengaktifkan atau mematikan musik Green Garden. Tombol musik
+juga tersedia di menu awal dan menu jeda.
 
 ```bat
 build\install\nangor-blast\bin\nangor-blast.bat --gui
