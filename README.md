@@ -144,5 +144,5 @@ perencanaan dan aset ada di [folder doc](doc/README.md).
 
 ## Dokumen Milestone 2
 
-- [Buklet Nangor Blast](doc/Buklet-Nangor-Blast.pdf) memuat panduan main, struktur kelas, pola desain, dan riwayat pengembangan.
-- [Log aktivitas Kelompok M](doc/Log-Activity-Kelompok-M.pdf) merangkum progres anggota berdasarkan commit yang bisa ditelusuri.
+- [Buklet Nangor Blast](doc/K02_M_Buklet.pdf) memuat panduan main, struktur kelas, pola desain, dan riwayat pengembangan.
+- [Log aktivitas Kelompok M](doc/K02_M_Log_Aktivitas.pdf) mencatat kegiatan tiap anggota beserta commit dan pull request yang bisa ditelusuri.
